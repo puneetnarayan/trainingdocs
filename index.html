@@ -1,0 +1,858 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JSW Permit Assistant — Local Prototype</title>
+<style>
+:root{--navy:#142b45;--blue:#2463eb;--bg:#f3f6fa;--line:#dce3ec;--ink:#172638;--muted:#657487;--green:#16794e;--amber:#a96808;--red:#b43a32}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:var(--navy);color:white;padding:17px 24px;display:flex;align-items:center;justify-content:space-between;gap:12px}header b{font-size:18px}header small{color:#b7c7d8}.wrap{max-width:1600px;margin:auto;padding:12px}.intro{margin-bottom:9px}.intro h1{font-size:20px;margin:0 0 2px}.muted{color:var(--muted)}.layout{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(460px,.92fr);gap:12px;align-items:start}.panel{background:white;border:1px solid var(--line);border-radius:9px;padding:11px;margin-bottom:9px}.panel h2{font-size:13px;margin:0 0 7px}.field{margin-bottom:7px}.field label{display:block;font-weight:700;font-size:11px;margin-bottom:5px;color:#405066}input,select,textarea{width:100%;padding:9px 10px;border:1px solid #cfd8e3;border-radius:8px;font:inherit;background:white;color:var(--ink)}textarea{min-height:58px;resize:vertical}.two{display:grid;grid-template-columns:1fr 1fr;gap:9px}.btn{border:0;border-radius:8px;padding:10px 13px;font-weight:700;cursor:pointer;font:inherit}.primary{background:var(--blue);color:white}.secondary{background:#edf2f8;color:#334960}.outline{background:white;border:1px solid var(--line);color:#334960}.btnrow{display:flex;gap:8px;flex-wrap:wrap}.notice{padding:7px 9px;background:#fff7e6;border:1px solid #f1dfb9;border-radius:8px;color:#765114;font-size:11px;margin:10px 0}#questions{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;align-items:stretch}
+.q{padding:6px 7px;border:1px solid #e1e6ed;border-radius:7px;background:#fff;min-width:0}
+.q strong{font-size:10px;display:block;margin-bottom:4px;line-height:1.2;min-height:22px}
+.choices{display:flex;gap:4px;flex-wrap:nowrap}
+.choice{padding:3px 6px;font-size:9px;white-space:nowrap}
+@media(max-width:1250px){#questions{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:950px){#questions{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:700px){#questions{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:460px){#questions{grid-template-columns:1fr}.choices{flex-wrap:wrap}.q strong{min-height:0}}
+.q{padding:6px 7px;border:1px solid #e1e6ed;border-radius:7px;background:#fff;min-width:0}
+.q strong{font-size:10px;display:block;margin-bottom:4px;line-height:1.2;min-height:22px}
+.choices{display:flex;gap:4px;flex-wrap:nowrap}.choice{border:1px solid #d6dee8;border-radius:6px;padding:4px 7px;font-size:10px;cursor:pointer;background:white}.choice.active{background:#e8f0ff;border-color:#79a1f5;color:#174db0;font-weight:800}.choice.unknown{background:#fff5e5;border-color:#e8c47e}.tabbar{display:flex;gap:7px;margin-bottom:12px;flex-wrap:wrap}.tab{border:1px solid var(--line);background:white;padding:9px 13px;border-radius:8px;cursor:pointer;font-weight:700;color:#526174}.tab.active{background:#e9f0ff;border-color:#9db9f8;color:#174db0}.preview{background:#e9edf2;border:1px solid var(--line);border-radius:13px;padding:12px}.previewhead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}.previewhead h2{font-size:15px;margin:0}.imagebox{position:relative;max-width:720px;margin:auto;background:white;box-shadow:0 4px 18px #12243a20}.imagebox img{width:100%;height:auto;min-height:300px;display:block;object-fit:contain;background:#f7dce7}.status{font-size:10px;padding:4px 8px;border-radius:30px;font-weight:800}.green{background:#e6f6ee;color:#176d48}.amber{background:#fff1d8;color:#94600b}.red{background:#fdebea;color:#a3332d}.answerlist{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.answer{border:1px solid var(--line);padding:6px 8px;border-radius:7px;font-size:11px;min-width:0}
+.answerhead{display:flex;justify-content:space-between;align-items:flex-start;gap:5px;margin-bottom:4px}
+.answerhead b{line-height:1.25}
+.answerchoices{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.answerchoices label{display:inline-flex;align-items:center;gap:3px;font-size:10px;cursor:pointer;white-space:nowrap}
+.answerchoices input{width:auto;margin:0;accent-color:var(--blue)}
+@media(min-width:1250px){.answerlist{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:850px){.answerlist{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.answerlist{grid-template-columns:1fr}}
+.ppegrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.ppeitem{border:1px solid var(--line);padding:7px;border-radius:7px;font-size:10px;background:#fff}
+@media(max-width:850px){.ppegrid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:520px){.ppegrid{grid-template-columns:1fr}}
+.ppeitem b{display:block;margin-bottom:4px}
+.record{border:1px solid var(--line);border-radius:9px;padding:10px;margin-top:8px;font-size:11px}
+.recordhead{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.answer b{display:block;margin-bottom:3px}.small{font-size:10px}.hidden{display:none!important}.footer{font-size:10px;color:#718094;text-align:center;padding:18px}
+@media(min-width:901px){.layout>div:nth-child(2){position:sticky;top:10px;align-self:start;max-height:calc(100vh - 20px);overflow-y:auto;padding-right:2px}.imagebox{max-width:none}.preview{padding:9px}}
+@media(max-width:900px){.layout{grid-template-columns:1fr}.wrap{padding:14px}.imagebox{max-width:560px}}
+
+.pagebar{display:flex;gap:8px;margin:0 0 14px;flex-wrap:wrap}
+.workcards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.workcard{background:#fff;border:1px solid var(--line);border-radius:11px;padding:14px;text-align:left;cursor:pointer;min-width:0;transition:border-color .15s,box-shadow .15s}
+.workcard:hover{border-color:#8eacef;box-shadow:0 3px 14px #193b6612}
+.workcard h3{font-size:14px;margin:0 0 7px;color:var(--ink)}
+.workcard .meta{font-size:11px;color:var(--muted);margin-bottom:10px}
+.workcard .foot{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:10px}
+.detailtop{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.timeline{margin:18px 0 4px 8px;border-left:2px solid #dce3ec;padding-left:22px}
+.timelineitem{position:relative;padding:0 0 22px 0}
+.timelineitem:last-child{padding-bottom:4px}
+.timelineitem:before{content:"";position:absolute;left:-29px;top:4px;width:11px;height:11px;border-radius:50%;background:#2b69d8;border:3px solid #e8efff}
+.timelineitem h4{margin:0 0 8px;font-size:14px}
+.timelineitem .desc{font-size:11px;color:var(--muted);margin:0 0 8px}
+.flowpill{display:inline-block;padding:4px 9px;border-radius:20px;font-size:10px;font-weight:750;background:#e8f5ed;color:#19754b}
+.flowpill.pending{background:#fff0df;color:#985b1c}
+.flowpill.done{background:#e8f0ff;color:#2455a4}
+.emptydash{background:white;border:1px dashed #cbd5e1;border-radius:11px;padding:24px;text-align:center;color:var(--muted);grid-column:1/-1}
+@media(max-width:900px){.workcards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.workcards{grid-template-columns:1fr}}
+#ppeRecommendations{grid-template-columns:repeat(2,minmax(0,1fr));width:100%;align-items:start}
+#ppeRecommendations .ppegroup{min-width:0}
+#ppeRecommendations .ppegrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+@media(max-width:760px){#ppeRecommendations{grid-template-columns:1fr}}
+.q.likely{border-color:#e3bd73;background:#fffaf0}.q.likely .status{font-size:9px;padding:2px 5px}\n.safety-answer{padding:9px 11px}.safety-answer .small{margin:4px 0 7px;line-height:1.35}.safety-answer .answerhead{align-items:flex-start}\n
+.work-category-choices{display:flex;flex-wrap:wrap;gap:7px;padding:8px;border:1px solid var(--line);border-radius:8px;background:#fbfcfe}
+.work-category-choices label{display:inline-flex;align-items:center;gap:5px;border:1px solid #dce3ec;border-radius:7px;padding:6px 8px;font-size:11px;font-weight:650;background:white;cursor:pointer}
+.work-category-choices input{width:auto;margin:0;accent-color:var(--blue)}
+.safety-answer.state-verify{background:#fff4df;border-color:#e8c47e}
+.safety-answer.state-na{background:#f1f3f5;border-color:#d7dce2}
+.safety-answer.state-yes{background:#e8f6ed;border-color:#a9d8b8}
+.ppeitem:has(input:checked){background:#e8f6ed;border-color:#a9d8b8}
+#imageToggle{padding:6px 11px;font-size:11px}
+ 
+.q.answer-yes{background:#e8f6ed;border-color:#a8d8b8}
+.q.answer-no{background:#f1f3f5;border-color:#d6dce3}
+.q.answer-unsure{background:#fff3df;border-color:#e8c47e}
+
+.app-header{padding:7px 14px;min-height:54px;gap:12px;align-items:center;flex-wrap:wrap}
+.brand{display:flex;flex-direction:column;min-width:150px;line-height:1.15}.brand b{font-size:15px}.brand small{font-size:9px;margin-top:3px;color:#c4d2e2}
+.header-actions{display:flex;align-items:center;justify-content:flex-end;gap:6px;flex:1;flex-wrap:wrap}
+.header-actions .btn{padding:6px 9px;font-size:11px;border-radius:7px;transition:background .15s,border-color .15s,color .15s}
+.header-nav{background:#203d5c;color:#f2f6fb;border:1px solid #45617d}
+.header-nav:hover{background:#315779;border-color:#8ba8c5;color:#fff}
+.header-nav:active{background:#10253c;border-color:#9bb6d0}
+.langbtn{background:#f5f8fc;color:#25415d;border:1px solid #b9c9da}
+.langbtn:hover{background:#dce9f7;border-color:#8ba9c8;color:#173c64}
+.langbtn:active{background:#bcd2ec;border-color:#6f94bc;color:#102e50}
+.langbtn.primary{background:#2463eb;border-color:#174db9;color:#fff}
+.langbtn.primary:hover{background:#1e55cc;border-color:#123f9f;color:#fff}
+.section-heading{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-bottom:7px}.section-heading h2{margin:0}
+.work-mode{display:flex;align-items:center;gap:10px}.work-mode label{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:750;color:#344b63;cursor:pointer}.work-mode input{width:auto;margin:0;accent-color:var(--blue)}
+@media(max-width:700px){.app-header{align-items:flex-start}.header-actions{justify-content:flex-start}.brand{width:100%}}
+
+
+/* English-name hover labels for language buttons */
+#languageButtons .langbtn{position:relative}
+header,.app-header,.header-actions,#languageButtons{overflow:visible}
+#languageButtons{position:relative;z-index:100}
+#languageButtons .langbtn{position:relative;z-index:101}
+#languageButtons .langbtn::after{
+ content:attr(data-language-name);
+ position:absolute;left:50%;top:calc(100% + 7px);bottom:auto;
+ transform:translateX(-50%) translateY(-3px);
+ padding:5px 9px;border-radius:6px;background:#183653;color:#fff;
+ border:1px solid #42617e;font-size:11px;font-weight:650;line-height:1.2;
+ white-space:nowrap;opacity:0;visibility:hidden;pointer-events:none;
+ box-shadow:0 3px 9px #10253c30;z-index:9999;
+ transition:opacity .12s,transform .12s,visibility .12s
+}
+#languageButtons .langbtn:hover::after,
+#languageButtons .langbtn:focus-visible::after{
+ opacity:1;visibility:visible;transform:translateX(-50%) translateY(0)
+}
+
+
+.workcard-wrap{position:relative;margin-bottom:8px}
+.workcard-wrap .workcard{width:100%;padding-right:78px}
+.delete-entry{background:#fff1f0!important;border:1px solid #e6aaa5!important;color:#a52d27!important;padding:5px 9px!important;font-size:11px!important}
+.delete-entry:hover{background:#fbd9d6!important;border-color:#cf7770!important}
+.workcard-wrap>.delete-entry{position:absolute;right:10px;top:10px;z-index:2}
+\n
+#navPrepare{display:none}
+#navPrepare.is-ready{display:inline-flex}
+\n</style></head><body>
+<header class="app-header"><div class="brand"><b>◈ JSW Permit Assistant</b><small>Original-form image preparation · Prototype</small></div><div class="header-actions">
+ <button class="btn header-nav" id="navDashboard" onclick="showPage('dashboard')">Work permit dashboard</button>
+ <button class="btn header-nav" id="navPrepare" onclick="showPage(&quot;prepare&quot;)">Review PTW</button><button class="btn header-nav" id="navNewPTW" onclick="resetForNewPTW();showPage(&quot;prepare&quot;)">New PTW</button>
+ <div class="btnrow" id="languageButtons" aria-label="Interface language">
+ <button class="btn outline langbtn" data-lang="en" data-language-name="English" title="English" aria-label="English" onclick="setLanguage('en')">English</button>
+ <button class="btn outline langbtn" data-lang="ta" data-language-name="Tamil" title="Tamil" aria-label="Tamil" onclick="setLanguage('ta')">தமிழ்</button>
+ <button class="btn outline langbtn" data-lang="hi" data-language-name="Hindi" title="Hindi" aria-label="Hindi" onclick="setLanguage('hi')">हिन्दी</button>
+ <button class="btn outline langbtn" data-lang="kn" data-language-name="Kannada" title="Kannada" aria-label="Kannada" onclick="setLanguage('kn')">ಕನ್ನಡ</button><button class="btn outline langbtn" data-lang="te" data-language-name="Telugu" title="Telugu" aria-label="Telugu" onclick="setLanguage('te')">తెలుగు</button><button class="btn outline langbtn" data-lang="ml" data-language-name="Malayalam" title="Malayalam" aria-label="Malayalam" onclick="setLanguage('ml')">മലയാളം</button></div>
+</div></header>
+<div class="wrap">
+<section id="dashboardPage">
+ <div class="intro"><h1>Recent work permits</h1><div class="muted">Your 5 most recently updated work types. Open a work card to view its daily permit timeline.</div></div>
+ <div id="workPermitCards" class="workcards"></div>
+ <section id="workPermitDetail" class="panel hidden">
+  <div class="detailtop"><button class="btn secondary" onclick="closeWorkFlow()">← All work permits</button><span class="status amber">Daily tracking · Local records</span></div>
+  <h2 id="flowTitle" style="font-size:17px;margin:12px 0 3px"></h2>
+  <div id="flowSubtitle" class="muted small"></div>
+  <div id="workPermitTimeline" class="timeline"></div>
+  <div class="btnrow" style="margin-top:14px"><button class="btn primary" onclick="openPrepareForSelected()">Prepare next daily permit</button><button class="btn outline" onclick="showPage(&quot;prepare&quot;)">Open permit form</button></div>
+ </section>
+</section>
+<div id="permitPage">
+<div class="layout">
+<div>
+ <section class="panel"><div class="section-heading"><h2>1. Work details</h2><div class="work-mode" role="radiogroup" aria-label="Work mode"><label><input type="radio" name="workmode" value="Hot work" onchange="renderGeneratedIfVisible()"> Hot work</label><label><input type="radio" name="workmode" value="Cold work" checked onchange="renderGeneratedIfVisible()"> Cold work</label></div></div>
+  <div class="field"><label>Work categories — select all that apply</label><div id="workCategoryChoices" class="work-category-choices">
+  <label><input type="checkbox" value="confined" onchange="updateWorkCategories()"> Confined space entry</label>
+  <label><input type="checkbox" value="loto" onchange="updateWorkCategories()"> LOTO</label>
+  <label><input type="checkbox" value="conveyor" onchange="updateWorkCategories()"> Conveyor safety</label>
+  <label><input type="checkbox" value="machineguard" onchange="updateWorkCategories()"> Machine guarding</label>
+  <label><input type="checkbox" value="height" onchange="updateWorkCategories()"> Work at height</label>
+  <label><input type="checkbox" value="scaffold" onchange="updateWorkCategories()"> Scaffolding</label>
+  <label><input type="checkbox" value="lifting" onchange="updateWorkCategories()"> Crane and lifting</label>
+  <label><input type="checkbox" value="electrical" onchange="updateWorkCategories()"> Electrical maintenance / operation</label>
+  <label><input type="checkbox" value="mechanical" onchange="updateWorkCategories()"> Mechanical maintenance / operation</label>
+ </div></div>
+ <div class="field"><label>Work description</label><textarea id="work" placeholder="Describe the work to be carried out"></textarea></div>
+  <div class="two">
+   <div class="field"><label>Plant / Department</label><input id="plant" placeholder="Plant / department"></div>
+   <div class="field"><label>Work type</label><select id="worktype"><option value="">Select work type</option><option>Electrical</option><option>Mechanical</option><option>Operation</option><option>Other</option></select></div>
+  </div>
+  <div class="field"><label>Location</label><input id="location" placeholder="Work location"></div>
+  <div class="two">
+   <div class="field"><label>Agency / Contractor</label><input id="agency" placeholder="Enter name"></div>
+   <div class="field"><label>Planned date</label><input id="date" type="date"></div>
+  </div>
+  <div class="two">
+   <div class="field"><label>From time</label><input id="from" type="time" value="09:00"></div>
+   <div class="field"><label>To time</label><input id="to" type="time" value="18:00"></div>
+  </div>
+  <div class="two">
+   <div class="field"><label>Applicant name</label><input id="applicant" placeholder="Applicant"></div>
+   <div class="field"><label>Permit holder</label><input id="holder" placeholder="Permit holder"></div>
+  </div>
+  <button class="btn primary" style="width:100%" onclick="analyse()">Analyse work & prepare questions →</button>
+ </section>
+ <section class="panel"><h2>2. Confirm work conditions</h2><div id="questions"></div></section>
+ <section class="panel"><h2>3. Part B — Safety measures to verify</h2><div id="answers" class="answerlist"></div></section>
+ <section class="panel"><h2>4. Separate certificate / permit numbers</h2>
+ <div id="certificateFields" class="formgrid" style="margin-top:12px"></div>
+ </section>
+ <section class="panel"><h2>5. Task-specific PPE recommendations</h2><div id="ppeRecommendations" class="answerlist" style="margin-top:10px"></div></section>
+ <section class="panel"><h2>6. Daily permit register</h2><div class="btnrow" style="margin:12px 0"><button class="btn primary" onclick="saveDailyRecord()">Make Today's PTW</button><button class="btn secondary" onclick="startNewDay()">Prepare another day</button><button class="btn outline" onclick="markWorkCompleted()">Mark work completed</button></div><div id="dailyStatus" class="notice">No daily record saved in this browser yet.</div><div id="dailyRecords"></div></section>
+</div>
+<div>
+ <div class="btnrow" style="justify-content:flex-end;margin:8px 0"><button class="btn secondary" id="imageToggle" onclick="toggleImageVisibility()">Hide Image</button></div>
+ <div id="generatedArea" class="preview">
+  <div class="previewhead"><h2 id="previewTitle">Generated JSW form</h2><span class="status amber">Draft · Verify manually</span></div>
+  <div class="tabbar"><span class="tab active">Pink · Permit to Work</span></div>
+  <div class="imagebox"><img id="template" alt="Generated filled JSW form"></div>
+  <div class="muted small" style="margin-top:9px">Shown on screen only. No automatic download.</div>
+ </div>
+ <section class="panel" style="margin-top:14px"><h2>Current analysis</h2><div id="summary" class="muted small">Enter the work details and select Analyse.</div></section>
+</div></div></div>
+</div><!-- /permitPage -->
+<div class="footer">Unofficial prototype for manual preparation only · Always follow current site safety procedures and obtain required authorisations.</div>
+</div>
+<script>
+// Form previews are drawn as clean vector tables; uploaded photos are not used.
+// Hazard categories used by the rule engine. Keep IDs aligned with checklist, certificate and PPE rules.
+const qs=[
+ ['height','Working at height / fall exposure',/\b(?:work(?:ing)?\s+at\s+height|height\s+work|elevated\s+work|overhead\s+work|roof(?:ing)?|rooftop|scaffold(?:ing)?|ladder|mobile\s+tower|mewp|man[\s-]?lift|boom\s+lift|scissor\s+lift|cherry\s+picker|aerial\s+platform|open\s+edge|leading\s+edge|fall\s+(?:arrest|protection|restraint)|lifeline|safety\s+harness|full[\s-]?body\s+harness|anchor(?:age)?\s+point|ht\s+cable|hv\s+cable|cable\s+joint(?:ing)?|straight\s+joint(?:ing)?|cable\s+termination|jointing\s+kit)\b/i],
+ ['confined','Confined-space entry',/\b(?:confined\s+space|tank\s+entry|vessel\s+entry|manhole|silo|bunker|pit\s+entry|trench\s+entry|inside\s+(?:tank|vessel|silo))\b/i],
+ ['electrical','Electrical work / electrical exposure',/\b(?:electrical|electricity|live\s+electrical|ht\s+cable|hv\s+cable|cable\s+joint(?:ing)?|straight\s+joint(?:ing)?|cable\s+termination|switchgear|transformer|motor|panel\s+work|busbar|energised|de-?energised)\b/i],
+ ['hot','Hot work / ignition source',/\b(?:hot\s+work|weld(?:ing)?|gas\s+cutting|flame\s+cutting|oxy[\s-]?acetylene|oxy[\s-]?fuel|grind(?:ing)?|braz(?:ing)?|solder(?:ing)?|open\s+flame|spark(?:s)?|burning|torch\s+cutting)\b/i],
+ ['lifting','Lifting / suspended load',/\b(?:lift(?:ing)?|crane|hoist|rigging|sling(?:ing)?|shackle|chain\s+block|winch|suspended\s+load|pick\s+and\s+carry|critical\s+lift|forklift|telehandler)\b/i],
+ ['isolation','Energy isolation / LOTO',/\b(?:loto|lock[\s-]?out|tag[\s-]?out|isolation|isolat(?:e|ed|ion)|de-?energ(?:ise|ize)|switch\s+off|electrical\s+shutdown|permit\s+to\s+isolate)\b/i],
+ ['scaffold','Scaffold / ladder / temporary access',/\b(?:scaffold(?:ing)?|ladder|mobile\s+tower|temporary\s+platform|working\s+platform|staging|trestle)\b/i],
+ ['excavation','Excavation / ground breaking',/\b(?:excavat(?:e|ion|ing)|trench(?:ing)?|earth\s+work|ground\s+breaking|digging|boring|underground\s+cable|soil\s+removal)\b/i],
+ ['radiography','Radiography / radiation source',/\b(?:radiograph(?:y|ic)|x[\s-]?ray|gamma\s+ray|isotope|radiation\s+source|ndt\s+shooting)\b/i],
+ ['chemical','Chemical / hazardous substance exposure',/\b(?:chemical|acid|alkali|caustic|solvent|paint(?:ing)?|thinner|toxic|hazardous\s+substance|sds|msds|corrosive)\b/i],
+ ['pressure','Pressure / line opening / stored pressure',/\b(?:pressure|pressur(?:e|ised|ized)|depressur(?:e|ised|ized)|pipeline(?:\s+(?:work|maintenance|repair|jointing|opening|tie[\s-]?in))?|pipe\s+line|line\s+breaking|line\s+opening|process\s+line|transfer\s+line|compressed\s+air|steam\s+line|hydraulic|pneumatic)\b/i],
+ ['gas','Flammable / hydrocarbon / toxic gas and hazardous atmosphere',/\b(?:gas|flammable|hydrocarbon|toxic\s+gas|h2s|hydrogen\s+sulph?ide|carbon\s+monoxide|co\s+gas|co\s+(?:pipe|line|pipeline)|carbon\s+monoxide\s+(?:pipe|line|pipeline)|gas\s+(?:pipe|line|pipeline)|pipeline\s+(?:gas|co)|oxygen\s+deficien\w*|low\s+oxygen|gas\s+test|gas\s+free|nitrogen\s+purge|inert\s+gas|leak\s+test|lpg|cng|natural\s+gas|vapou?r)\b/i],
+ ['moving','Moving machinery / vehicle interface',/\b(?:conveyor|moving\s+machin(?:e|ery)|rotating\s+equipment|vehicle|traffic|mobile\s+equipment|belt\s+conveyor|crusher|roller|pulley|machine\s+operation)\b/i]
+];
+const checks=[
+ ['Equipment is free from flammable / hydrocarbon / toxic gases','gasfree',['gas','pressure','confined']],
+ ['Equipment properly drained and cleaned','drained',['gas','pressure','chemical']],
+ ['Water seal has been made','waterseal',['gas','pressure']],
+ ['Bleeders have been opened','bleeders',['gas','pressure','isolation']],
+ ['Nitrogen purging has been done','nitrogen',['gas','pressure','isolation']],
+ ['Radioactive sources protected','radioactive',['radiography']],
+ ['Mechanical ventilation (blower)','ventilation',['gas','confined','hot']],
+ ['Scaffold / ladder / grating / platform','access',['height','scaffold']],
+ ['Spill kit / containment','spill',['chemical']],
+ ['Cylinder / actuator resting position','cylinder',['pressure','gas']]
+];
+let detected=[], questionState={}, checklistState={}, showAllConditions=false, lastTaskSignature=null;
+let selectedWorkCategories=[];
+const WORK_CATEGORY_MAP={
+ confined:['confined'],loto:['isolation'],conveyor:['moving'],machineguard:['moving'],
+ height:['height'],scaffold:['scaffold'],lifting:['lifting'],
+ electrical:['electrical','isolation'],mechanical:['moving','isolation']
+};
+function updateWorkCategories(){
+ selectedWorkCategories=[...document.querySelectorAll('#workCategoryChoices input:checked')].map(x=>x.value);
+ questionState={};checklistState={};selectedPPE={};ppeManualOverrides={};certificateNumbers={};showAllConditions=false;
+ analyse();
+}
+function selectedWorkCategoryLabels(){
+ return [...document.querySelectorAll('#workCategoryChoices input:checked')].map(x=>x.parentElement.textContent.trim());
+}
+const ppeRules=[
+ // Part 3A — PPE & Others (exact wording from the pink JSW form)
+ ['eye','Eye Protection','all','Eye protection selected for the task and exposure.'],
+ ['face','Face protection','hot,chemical,electrical','Face shield / suitable face protection where the task requires it.'],
+ ['ear','Ear protection','noise,grinding,cutting,drilling','Hearing protection where noise exposure requires it.'],
+ ['leg','Leg protection/Apron','hot,chemical,welding,gascutting','Leg protection or suitable apron for heat, sparks or chemical exposure.'],
+ ['head','Head protection','all','Safety helmet as required by site rules.'],
+ ['body','Body protection','all','Suitable body protection for the task and exposure.'],
+ ['harness','Full Body Safety Harness','height','For work at height where the fall-protection assessment requires it; verify anchorage and rescue arrangements.'],
+ ['ba','BA Set/ ELBA','special-atmosphere-only','Only where the approved atmospheric risk assessment and respiratory/rescue plan require it; trained users only.'],
+ ['dust','Dust Mask','dust,grinding,cutting,drilling,excavation','Only for assessed dust exposure; select suitable respiratory protection.'],
+ ['access','Safe Means of access','height,scaffold,ladder,roof','Verify safe access/egress for the work location.'],
+ ['enclosures','Enclosures','hot,radiography','Screens/enclosures where sparks, radiation or the task hazard requires area protection.'],
+ ['roofladder','Roof Ladder','roof','For roof access where required by the approved access arrangement.'],
+ ['gascut','Gas Cutting Set','gascutting','Only when gas cutting is part of the job; inspect set, hoses, regulators and flashback arrestors.']
+];
+const fireRules=[
+ // Part 3B — Fire precautions & gas tests (exact printed fire-precaution rows)
+ ['firewatch','Competent Fire Watcher','hot','Provide a competent fire watcher when required for hot work.'],
+ ['extinguisher','Fire Extinguisher','hot,gascutting,gas','Suitable, inspected extinguisher available where required by the gas / fire-risk assessment.'],
+ ['hose','Pressurizes Fire Hose','hot,gascutting','Pressurised fire hose available where required by the fire-risk assessment/site procedure.'],
+ ['tender','Fire Tender','hot,gascutting','Fire tender arranged where required by site procedure and risk assessment.'],
+ ['screens','Screen of Areas','hot,radiography','Screen/barricade the affected area to protect nearby people and equipment.'],
+ ['explosive','Explosive Test','hot,gas','Test for flammable / explosive atmosphere where the gas assessment, line opening or hot-work method requires it.'],
+ ['co','Carbon monoxide test','gas','CO-specific atmospheric testing where carbon monoxide is present or suspected.'],
+ ['oxygen','Oxygen test','confined','Oxygen measurement where confined-space entry, inert-gas purging or oxygen displacement is possible.']
+];
+let selectedPPE={};
+let ppeManualOverrides={};
+const certificateTypes=[
+ ['confined','Confined Space Entry Certificate / Permit','confined'],
+ ['loto','LOTO / Isolation Certificate or Permit','isolation'],
+ ['electrical','Electrical Work / Electrical Isolation Certificate','electrical'],
+ ['scaffold','Scaffolding Inspection / Handover Certificate','scaffold'],
+ ['height','Working at Height Certificate','height'],
+ ['excavation','Excavation Permit / Certificate','excavation'],
+ ['lift','Heavy / Critical Lift Plan or Certificate','lifting'],
+ ['radiography','Radiography / Radiation Work Permit','radiography'],
+ ['pickcarry','Pick and Carry / Lifting Permit','lifting']
+];
+let certificateNumbers={};
+let certificateBlinkPhase=true;
+let certificateBlinkTimer=null;
+let selectedWorkKey='';
+function workKey(r){
+ const f=r.fields||{};
+ return [f.work||'',f.location||'',f.agency||''].map(x=>normalise(x)).join('|');
+}
+function workGroups(){
+ const rows=loadDaily();
+ const map=new Map();
+ rows.forEach(r=>{
+  const key=workKey(r);
+  if(!map.has(key))map.set(key,[]);
+  map.get(key).push(r);
+ });
+ return [...map.entries()].map(([key,items])=>{
+  items.sort((a,b)=>(a.date||'').localeCompare(b.date||''));
+  const latest=[...items].sort((a,b)=>(b.savedAt||'').localeCompare(a.savedAt||''))[0];
+  return {key,items,latest};
+ }).sort((a,b)=>(b.latest.savedAt||'').localeCompare(a.latest.savedAt||''));
+}
+function renderWorkDashboard(){
+ const host=document.getElementById('workPermitCards');if(!host)return;
+ const groups=workGroups().slice(0,5);
+ host.innerHTML=groups.length?groups.map(g=>{
+  const f=g.latest.fields||{},last=g.items[g.items.length-1];
+  const completed=last.status==='Completed';
+  const dateLabel=last.date?formatDateDMY(last.date):'Date not set';
+  return `<div class="workcard-wrap">
+   <button class="workcard" onclick="openWorkFlow('${encodeURIComponent(g.key)}')">
+    <h3>${escapeText(f.work||'Work permit')}</h3>
+    <div class="meta">${escapeText(f.location||'Location not entered')} · ${escapeText(f.plant||'')}</div>
+    <div class="foot"><span>${g.items.length} daily record${g.items.length===1?'':'s'} · Updated ${dateLabel}</span><span class="status ${completed?'green':'amber'}">${completed?'Completed':'In progress'}</span></div>
+   </button>
+   <button class="btn delete-entry" title="Delete this work permit and all its daily testing entries" onclick="deleteWorkGroup('${encodeURIComponent(g.key)}',event)">Delete</button>
+  </div>`;
+ }).join(''):'<div class="emptydash"><b>No work permits saved yet</b><p class="small">Create a permit and save its daily draft. Different work descriptions will appear here as separate cards.</p><button class="btn primary" onclick="showPage(&quot;prepare&quot;)">Create first work permit</button></div>';
+}
+function updateReviewPTWVisibility(){
+ const button=document.getElementById('navPrepare');
+ const workField=document.getElementById('work');
+ if(!button||!workField)return;
+ button.classList.toggle('is-ready',workField.value.trim().length>0);
+}
+function showPage(page){
+ const dash=document.getElementById('dashboardPage'),form=document.getElementById('permitPage');
+ dash.classList.toggle('hidden',page!=='dashboard');
+ form.classList.toggle('hidden',page!=='prepare');
+ document.getElementById('navDashboard').classList.toggle('primary',page==='dashboard');
+ document.getElementById('navPrepare').classList.toggle('primary',page==='prepare');
+ if(page==='dashboard'){renderWorkDashboard();document.getElementById('workPermitDetail').classList.add('hidden');}
+ window.scrollTo({top:0,behavior:'smooth'});
+}
+function openWorkFlow(encodedKey){
+ selectedWorkKey=decodeURIComponent(encodedKey);
+ const group=workGroups().find(g=>g.key===selectedWorkKey);if(!group)return;
+ const latest=group.latest.fields||{};
+ document.getElementById('flowTitle').textContent=latest.work||'Work permit';
+ document.getElementById('flowSubtitle').textContent=[latest.location,latest.plant,latest.agency].filter(Boolean).join(' · ');
+ const timeline=document.getElementById('workPermitTimeline');
+ timeline.innerHTML=group.items.map((r,i)=>{
+  const date=formatDateDMY(r.date||r.savedAt.slice(0,10));
+  const isComplete=r.status==='Completed';
+  const label=isComplete?'Work completion recorded':i===0?'Daily permit draft saved':'New daily permit draft';
+  const sub=isComplete?'Completed in this local tracker. Confirm physical permit return and cancellation at site.': 'Fresh daily review required · Not an issued permit';
+  const cls=isComplete?'done':'pending';
+  return `<div class="timelineitem"><h4>${i+1} &nbsp; ${date}</h4><p class="desc">${escapeText(sub)}</p><span class="flowpill ${cls}">${label}</span><div class="btnrow" style="margin-top:8px"><button class="btn secondary" onclick="loadDailyRecord('${r.id}');showPage('prepare')">Open this day</button><button class="btn delete-entry" onclick="deleteDailyEntry('${r.id}',event)">Delete day</button></div></div>`;
+ }).join('')+`<div class="timelineitem"><h4>${group.items.length+1} &nbsp; Work completion</h4><span class="flowpill ${group.items[group.items.length-1].status==='Completed'?'done':'pending'}">${group.items[group.items.length-1].status==='Completed'?'Completion recorded':'Pending closure'}</span></div>`;
+ document.getElementById('workPermitDetail').classList.remove('hidden');
+ document.getElementById('workPermitDetail').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function closeWorkFlow(){document.getElementById('workPermitDetail').classList.add('hidden');selectedWorkKey='';}
+function openPrepareForSelected(){
+ const group=workGroups().find(g=>g.key===selectedWorkKey);if(!group)return;
+ const r=group.latest;loadDailyRecord(r.id);
+ startNewDay();showPage('prepare');
+}
+const DAILY_KEY='jswPermitDailyRecordsV1';
+function loadDaily(){try{return JSON.parse(localStorage.getItem(DAILY_KEY)||'[]')}catch(e){return []}}
+function saveDailyStore(rows){try{localStorage.setItem(DAILY_KEY,JSON.stringify(rows));return true}catch(e){return false}}
+function deleteWorkGroup(encodedKey,event){
+ if(event){event.preventDefault();event.stopPropagation();}
+ const key=decodeURIComponent(encodedKey);
+ const group=workGroups().find(g=>g.key===key);if(!group)return;
+ const count=group.items.length;
+ if(!confirm(`Delete this work permit and all ${count} saved daily record(s)? This cannot be undone.`))return;
+ const remaining=loadDaily().filter(r=>workKey(r)!==key);
+ if(!saveDailyStore(remaining)){alert('Could not delete the entries from this browser.');return;}
+ if(selectedWorkKey===key)closeWorkFlow();
+ renderWorkDashboard();
+}
+function deleteDailyEntry(id,event){
+ if(event){event.preventDefault();event.stopPropagation();}
+ const row=loadDaily().find(r=>r.id===id);if(!row)return;
+ if(!confirm('Delete this saved daily testing entry? This cannot be undone.'))return;
+ if(!saveDailyStore(loadDaily().filter(r=>r.id!==id))){alert('Could not delete the entry from this browser.');return;}
+ if(selectedWorkKey)openWorkFlow(encodeURIComponent(selectedWorkKey));
+ else renderWorkDashboard();
+}
+
+
+function val(id){return document.getElementById(id)?.value.trim()||''}
+function normalise(t){return t.toLowerCase().replace(/[–—]/g,'-').replace(/\s+/g,' ')}
+function detectWork(){
+ return [...new Set(selectedWorkCategories.flatMap(k=>WORK_CATEGORY_MAP[k]||[]))];
+}
+function analyse(){
+ const taskSignature=selectedWorkCategories.slice().sort().join('|');
+ if(lastTaskSignature!==null&&taskSignature!==lastTaskSignature){
+  questionState={};checklistState={};selectedPPE={};ppeManualOverrides={};certificateNumbers={};showAllConditions=false;
+ }
+ lastTaskSignature=taskSignature;
+ detected=detectWork();
+ const questions=document.getElementById('questions');
+ const visibleQs=qs.filter(q=>showAllConditions||detected.includes(q[0])||questionState[q[0]]==='Yes'||questionState[q[0]]==='Not sure');
+ questions.innerHTML=visibleQs.map(([id,label,re])=>{
+  const likely=detected.includes(id);
+  const current=questionState[id]||'';
+  const answerClass=current==='Yes'?'answer-yes':current==='No'?'answer-no':current==='Not sure'?'answer-unsure':'';
+  return `<div class="q ${likely?'likely':''} ${answerClass}"><strong>${label}${likely?'<span class="status amber" style="margin-left:6px">LIKELY</span>':''}</strong><div class="choices">${['Yes','No','Not sure'].map(v=>`<button type="button" class="choice ${current===v?'active':''}" onclick="choose('${id}','${v}')">${v}</button>`).join('')}</div></div>`;
+ }).join('')+`<button type="button" class="btn secondary" style="grid-column:1/-1;justify-self:start" onclick="toggleAllConditions()">${showAllConditions?'Show only detected conditions':'Show all work conditions'}</button>`;
+ renderAnswers();
+ renderCertificates();
+ renderPPE();
+ const names=qs.filter(q=>detected.includes(q[0])).map(q=>q[1]);
+ document.getElementById('summary').innerHTML=`<b>Work description:</b> ${escapeText(val('work')||'Not entered')}<br><b>Potential work categories detected:</b> ${names.length?names.map(escapeText).join(', '):'No recognised category — describe the task in more detail.'}<br><b>Review:</b> All detected categories need confirmation. An unmentioned hazard is not proof that it is absent.`;
+ renderGeneratedIfVisible();
+}
+function toggleAllConditions(){showAllConditions=!showAllConditions;analyse()}
+function escapeText(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function choose(id,v){questionState[id]=v;analyse()}
+function applicable(keys){
+ if(keys.includes('all'))return true;
+ return keys.some(k=>questionState[k]==='Yes'||(detected.includes(k)&&questionState[k]!=='No'));
+}
+function safetyContext(){return ''}
+function safetyMeasureInfo(id,text){
+ const has=(re)=>re.test(text);
+ const cat=(...keys)=>keys.some(k=>detected.includes(k)||questionState[k]==='Yes');
+ const rules={
+  gasfree: {match:cat('gas','pressure','confined')||has(/\b(?:gas|co\s+pipeline|carbon\s+monoxide|hydrocarbon|toxic|flammable|pipeline|pipe\s+line|line\s+opening|line\s+breaking|purge|leak)\b/i), reason:'Check gas-free status before opening / work.'},
+  drained: {match:cat('pressure','confined')||has(/\b(?:pipeline|pipe\s+line|gas\s+line|co\s+line|line\s+opening|line\s+breaking|maintenance\s+of\s+(?:a\s+)?(?:line|vessel|tank)|vessel\s+cleaning|tank\s+cleaning|tank\s+entry|vessel\s+entry|drain(?:ing)?\s+and\s+clean(?:ing)?)\b/i), reason:'Confirm isolation, depressurising, draining and cleaning.'},
+  waterseal: {match:cat('pressure')||has(/\b(?:pipeline|pipe\s+line|gas\s+line|co\s+line|carbon\s+monoxide\s+line|line\s+opening|line\s+breaking)\b/i), reason:'Check water seal requirement in isolation method.'},
+  bleeders: {match:cat('pressure','isolation')||has(/\b(?:pipeline|pipe\s+line|gas\s+line|co\s+line|line\s+opening|line\s+breaking|valve\s+isolation|bleeder|bleed\s+point)\b/i), reason:'Check bleeders / vents and zero-energy state.'},
+  nitrogen: {match:(cat('pressure','isolation')||has(/\b(?:pipeline|pipe\s+line|gas\s+line|co\s+line|carbon\s+monoxide\s+line|line\s+opening|line\s+breaking|nitrogen\s+purge)\b/i)) && !has(/\bno\s+purge\b/i), reason:'Purge only if specified; check oxygen and re-test.'},
+  radioactive: {match:cat('radiography')||has(/\b(?:radiograph|x[\s-]?ray|gamma|radioactive|isotope)\b/i), reason:'Protect source and control radiation exclusion zone.'},
+  ventilation: {match:(cat('confined')||((cat('gas')||has(/\b(?:gas|co\s+pipeline|carbon\s+monoxide|toxic\s+gas)\b/i)) && has(/\b(?:confined|enclosed|indoor|inside|tank|vessel|manhole|pit|poorly\s+ventilated)\b/i))), reason:'Check gas build-up; provide blower if assessed necessary.'},
+  access: {match:cat('height','scaffold')||has(/\b(?:height|overhead|roof|scaffold|ladder|platform|grating|elevated)\b/i), reason:'Inspect access, platform and edge protection.'},
+  spill: {match:cat('chemical')||has(/\b(?:chemical|acid|alkali|oil|fuel|solvent|paint|spill|leak|liquid|hydraulic)\b/i), reason:'Provide compatible spill containment if needed.'},
+  cylinder: {match:has(/\b(?:cylinder|actuator|valve\s+actuator|gas\s+bottle|bottle\s+bank|accumulator|gas\s+cutting|oxy[\s-]?acetylene|oxy[\s-]?fuel|gas\s+torch)\b/i), reason:'Secure cylinders / actuators in specified safe position.'}
+ };
+ return rules[id]||{match:false,reason:''};
+}
+function isSafetyMeasureRelevant(id){
+ const info=safetyMeasureInfo(id,safetyContext());
+ return info.match;
+}
+function renderAnswers(){
+ const host=document.getElementById('answers');
+ const text=safetyContext();
+ const relevant=checks.filter(([,id])=>safetyMeasureInfo(id,text).match);
+ const relevantIds=new Set(relevant.map(([,id])=>id));
+ Object.keys(checklistState).forEach(id=>{if(!relevantIds.has(id))delete checklistState[id]});
+ host.innerHTML=relevant.length?relevant.map(([label,id])=>{
+  const info=safetyMeasureInfo(id,text);
+  const saved=checklistState[id]||'VERIFY';
+  const stateClass=saved==='YES'?'state-yes':saved==='NA'?'state-na':'state-verify';
+  return `<div class="answer safety-answer ${stateClass}"><div class="answerhead"><b>${label}</b><span class="status amber">CHECK AT SITE</span></div><div class="small muted">${escapeText(info.reason)}</div><div class="answerchoices" role="radiogroup" aria-label="${label}">
+   <label><input type="radio" name="ans-${id}" value="YES" ${saved==='YES'?'checked':''} onchange="checklistState['${id}']='YES';renderAnswers();renderGeneratedIfVisible()"><span>Yes</span></label>
+   <label><input type="radio" name="ans-${id}" value="NA" ${saved==='NA'?'checked':''} onchange="checklistState['${id}']='NA';renderAnswers();renderGeneratedIfVisible()"><span>NA</span></label>
+   <label><input type="radio" name="ans-${id}" value="VERIFY" ${saved==='VERIFY'?'checked':''} onchange="checklistState['${id}']='VERIFY';renderAnswers();renderGeneratedIfVisible()"><span>Verify</span></label>
+  </div></div>`;
+ }).join(''):'<div class="muted small">No applicable measures identified yet.</div>';
+}
+let previewRefreshTimer=null;
+function renderGeneratedIfVisible(){
+ const area=document.getElementById('generatedArea');
+ if(area&&!area.classList.contains('hidden'))renderGenerated('pink');
+}
+function queuePreviewRefresh(){
+ const area=document.getElementById('generatedArea');
+ if(!area||area.classList.contains('hidden'))return;
+ clearTimeout(previewRefreshTimer);
+ previewRefreshTimer=setTimeout(()=>renderGenerated('pink'),90);
+}
+document.addEventListener('input',e=>{
+ if(e.target.matches('#work,#plant,#worktype,#location,#agency,#date,#from,#to,#applicant,#holder,input[id^="cert-"]'))queuePreviewRefresh();
+});
+document.addEventListener('change',e=>{
+ if(e.target.matches('input[type="radio"],input[type="checkbox"],select,input[id^="cert-"]'))queuePreviewRefresh();
+});
+
+function renderCertificates(){
+ const host=document.getElementById('certificateFields');if(!host)return;
+ const relevant=certificateTypes.filter(([id,label,key])=>detected.includes(key)||questionState[key]==='Yes'||certificateNumbers[id]);
+ host.innerHTML=(relevant.length?relevant:certificateTypes.filter(x=>x[0]==='height')).map(([id,label,key])=>{
+  const isRelevant=detected.includes(key)||questionState[key]==='Yes';
+  return `<div class="field"><label>${label} ${isRelevant?'<span class="status amber">Check / enter number</span>':'<span class="muted">(if applicable)</span>'}</label><input id="cert-${id}" value="${escapeText(certificateNumbers[id]||'')}" placeholder="Enter issued certificate / permit number" oninput="certificateNumbers['${id}']=this.value"><div class="small muted">${isRelevant?'Detected or confirmed for this job. Obtain the separately issued document number.':'Enter only if this separate certificate is required.'}</div></div>`;
+ }).join('');
+}
+function ppeTaskContext(){ return ''; }
+function ppeRuleMatches(rule, text){
+ const keys=rule[2].split(',');
+ const categoryMatch=keys.some(k=>detected.includes(k)||questionState[k]==='Yes');
+ if(categoryMatch)return true;
+ // Extra phrase-level matches catch common wording that may not fit a single category regex.
+ const patterns={
+  harness:/\b(?:work(?:ing)?\s+at\s+height|height\s+work|elevated\s+work|overhead\s+work|roof(?:ing)?|rooftop|scaffold(?:ing)?|mobile\s+tower|mewp|man[\s-]?lift|boom\s+lift|scissor\s+lift|cherry\s+picker|aerial\s+platform|open\s+edge|leading\s+edge|fall\s+(?:arrest|protection|restraint)|lifeline|safety\s+harness|full[\s-]?body\s+harness|anchor(?:age)?\s+point|ht\s+cable|hv\s+cable|cable\s+joint(?:ing)?|straight\s+joint(?:ing)?|cable\s+termination|jointing\s+kit)\b/i,
+  access:/\b(?:work(?:ing)?\s+at\s+height|height\s+work|elevated|overhead|roof|rooftop|scaffold|ladder|platform|mewp|man[\s-]?lift|boom\s+lift|scissor\s+lift)\b/i,
+  roofladder:/\b(?:roof|rooftop|roof\s+access|roof\s+work|fragile\s+roof)\b/i,
+  ba:/\b(?:confined\s+space|tank\s+entry|vessel\s+entry|manhole|silo|bunker|oxygen\s+deficien\w*|low\s+oxygen|h2s|hydrogen\s+sulph?ide|idlh|immediately\s+dangerous|ba\s+set|elba)\b/i,
+  dust:/\b(?:dust|grind\w*|cutting|drill\w*|chipping|jackhammer|excavat\w*|cement|silica|powder)\b/i,
+  face:/\b(?:weld\w*|grind\w*|cutting|gas\s+cutting|plasma|arc\s+flash|chemical\s+splash|acid|caustic)\b/i,
+  ear:/\b(?:noise|high\s+noise|grind\w*|drill\w*|jackhammer|breaker|hammering|compressor|blow(?:er)?|pneumatic)\b/i,
+  leg:/\b(?:weld\w*|hot\s+work|gas\s+cutting|flame\s+cutting|chemical|acid|caustic|molten|hot\s+metal)\b/i,
+  enclosures:/\b(?:weld\w*|hot\s+work|grind\w*|gas\s+cutting|radiograph\w*|x[\s-]?ray|gamma\s+ray)\b/i,
+  gascut:/\b(?:gas\s+cutting|oxy[\s-]?acetylene|oxy[\s-]?fuel|gas\s+torch)\b/i,
+  firewatch:/\b(?:weld\w*|hot\s+work|grind\w*|gas\s+cutting|flame\s+cutting|braz\w*|solder\w*|open\s+flame|spark\w*)\b/i,
+  extinguisher:/\b(?:weld\w*|hot\s+work|grind\w*|gas\s+cutting|flame\s+cutting|braz\w*|open\s+flame)\b/i,
+  hose:/\b(?:weld\w*|hot\s+work|gas\s+cutting|flame\s+cutting|open\s+flame)\b/i,
+  tender:/\b(?:weld\w*|hot\s+work|gas\s+cutting|flame\s+cutting|open\s+flame)\b/i,
+  screens:/\b(?:weld\w*|hot\s+work|grind\w*|gas\s+cutting|radiograph\w*|x[\s-]?ray|gamma\s+ray)\b/i,
+  explosive:/\b(?:gas|pipeline|pipe\s+line|co\s+pipeline|carbon\s+monoxide|line\s+opening|line\s+breaking|hot\s+work|weld\w*|gas\s+cutting|flammable|hydrocarbon)\b/i,
+  co:/\b(?:co\s+pipeline|co\s+pipe|carbon\s+monoxide|co\s+gas)\b/i,
+  oxygen:/\b(?:confined\s+space|tank\s+entry|vessel\s+entry|manhole|silo|nitrogen\s+purge|inert\s+gas|oxygen\s+deficien\w*|low\s+oxygen)\b/i
+ };
+ return !!(patterns[rule[0]]&&patterns[rule[0]].test(text));
+}
+function renderPPE(){
+ const host=document.getElementById('ppeRecommendations');if(!host)return;
+ const text=ppeTaskContext();
+ const renderGroup=(title,items)=>`<div class="ppegroup"><h3 style="font-size:13px;margin:12px 0 8px">${title}</h3><div class="ppegrid">${items.map(r=>{
+   let recommended=ppeRuleMatches(r,text);
+   if(r[0]==='co') recommended=/\b(?:co\s+pipeline|co\s+pipe|carbon\s+monoxide|co\s+gas)\b/i.test(text);
+   if(r[0]==='ba') recommended=/\b(?:h2s|hydrogen\s+sulph?ide|oxygen\s+deficien\w*|low\s+oxygen|idlh|immediately\s+dangerous|ba\s+set|elba)\b/i.test(text);
+   const gasTestRelevant = (r[0]==='explosive' && (detected.includes('gas')||detected.includes('pressure')||/\b(?:gas|pipeline|pipe\s+line|co\s+pipeline|carbon\s+monoxide|line\s+opening|line\s+breaking)\b/i.test(text))) ||
+     (r[0]==='co' && /\b(?:co\s+pipeline|co\s+pipe|carbon\s+monoxide|co\s+gas)\b/i.test(text)) ||
+     (r[0]==='oxygen' && (detected.includes('confined')||/\b(?:confined\s+space|tank\s+entry|vessel\s+entry|manhole|silo|nitrogen\s+purge|inert\s+gas|low\s+oxygen|co\s+pipeline|gas\s+pipeline|pipeline\s+gas)\b/i.test(text)));
+   // Baseline PPE rows are always recommended; conditional rows are derived afresh.
+   const autoChecked=r[2]==='all'||r[0]==='harness'||recommended||gasTestRelevant;
+   const checked=Object.prototype.hasOwnProperty.call(ppeManualOverrides,r[0])?ppeManualOverrides[r[0]]:autoChecked;
+   selectedPPE[r[0]]=checked;
+   return `<div class="ppeitem"><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" style="width:auto;flex:0 0 auto;margin:0" ${checked?'checked':''} onchange="ppeManualOverrides['${r[0]}']=this.checked;selectedPPE['${r[0]}']=this.checked;renderGeneratedIfVisible()"><b>${r[1]}</b></label></div>`;
+ }).join('')}</div></div>`;
+ host.innerHTML=renderGroup('Part 3A — PPE & Others',ppeRules)+
+                renderGroup('Part 3B — Fire Precautions',fireRules);
+}
+function currentSnapshot(){
+ const fields={};['work','plant','worktype','location','agency','date','from','to','applicant','holder'].forEach(id=>fields[id]=val(id));
+ const checklist={};checks.forEach(([label,id])=>{const el=document.querySelector(`input[name="ans-${id}"]:checked`);checklist[id]=el?el.value:(checklistState[id]||'')});
+ return {fields,workMode:currentWorkMode(),workCategories:[...selectedWorkCategories],conditions:{...questionState},checklist,ppe:{...selectedPPE},certificates:{...certificateNumbers},detected:[...detected]};
+}
+function saveDailyRecord(){
+ const snap=currentSnapshot();if(!snap.fields.work){alert('Enter the work description before saving.');return}
+ const rows=loadDaily(),date=snap.fields.date||new Date().toISOString().slice(0,10);
+ const rec={id:'PTW-'+Date.now(),date,fields:snap.fields,conditions:snap.conditions,checklist:snap.checklist,ppe:snap.ppe,certificates:snap.certificates,detected:snap.detected,status:'PTW created · Pending authorisation',savedAt:new Date().toISOString()};
+ rows.unshift(rec);
+ if(!saveDailyStore(rows)){alert('Could not save in this browser. Check browser storage settings.');return}
+ renderDaily();renderWorkDashboard();document.getElementById('dailyStatus').textContent=`PTW preparation ${rec.id} created for ${date}. Status: pending site verification and authorised issue.`;
+}
+function renderDaily(){
+ const host=document.getElementById('dailyRecords');if(!host)return;const rows=loadDaily();
+ host.innerHTML=rows.length?rows.map(r=>`<div class="record"><div class="recordhead"><b>${escapeText(r.fields.work||'Work')} · ${escapeText(formatDateDMY(r.date))}</b><span class="status ${r.status==='Completed'?'green':'amber'}">${escapeText(r.status)}</span></div><div class="muted">${escapeText(r.fields.location||'Location not entered')} · ${escapeText(r.fields.plant||'')}</div><div class="small muted">${escapeText(r.id)} · Saved ${formatDateDMY(r.savedAt.slice(0,10))} ${r.savedAt.slice(11,16)}</div><div class="btnrow" style="margin-top:7px"><button class="btn secondary" onclick="loadDailyRecord('${r.id}')">Open record</button></div></div>`).join(''):'<div class="muted small">No daily records saved yet.</div>';
+}
+function loadDailyRecord(id){
+ const r=loadDaily().find(x=>x.id===id);if(!r)return;
+ Object.entries(r.fields).forEach(([k,v])=>{const el=document.getElementById(k);if(el)el.value=v||''});
+ selectedWorkCategories=[...(r.workCategories||[])];document.querySelectorAll('input[name=\"workmode\"]').forEach(x=>x.checked=x.value===(r.workMode||'Cold work'));
+ document.querySelectorAll('#workCategoryChoices input').forEach(x=>x.checked=selectedWorkCategories.includes(x.value));
+ questionState={...r.conditions};checklistState={...r.checklist};selectedPPE={...r.ppe};ppeManualOverrides={...r.ppe};certificateNumbers={...(r.certificates||{})};lastTaskSignature=normalise([val('work'),val('worktype')].join('|'));analyse();
+ renderAnswers();
+ renderPPE();document.getElementById('dailyStatus').textContent=`Loaded ${r.id}. Recheck all site conditions before preparing today's permit.`;
+ window.scrollTo({top:0,behavior:'smooth'});
+}
+function startNewDay(){
+ const d=document.getElementById('date');const next=new Date((d.value||new Date().toISOString().slice(0,10))+'T12:00:00');next.setDate(next.getDate()+1);d.value=next.toISOString().slice(0,10);
+ questionState={};checklistState={};selectedPPE={};ppeManualOverrides={};certificateNumbers={};analyse();document.getElementById('dailyStatus').textContent='New day selected. All previous daily safety answers have been cleared; reassess the worksite.';
+}
+function resetForNewPTW(){
+ ['work','plant','location','agency','applicant','holder'].forEach(id=>{const el=document.getElementById(id);if(el)el.value=''});
+ const wt=document.getElementById('worktype');if(wt)wt.value='';
+ const d=document.getElementById('date');if(d){const now=new Date();d.value=[now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-')}
+ const from=document.getElementById('from');if(from)from.value='09:00';
+ const to=document.getElementById('to');if(to)to.value='18:00';
+ questionState={};checklistState={};selectedPPE={};ppeManualOverrides={};certificateNumbers={};showAllConditions=false;selectedWorkCategories=[];
+ document.querySelectorAll('#workCategoryChoices input').forEach(x=>x.checked=false);
+ document.getElementById('generatedArea')?.classList.remove('hidden');
+ document.getElementById('dailyStatus').textContent='New PTW form ready. Enter the new work details.';
+ updateReviewPTWVisibility();analyse();renderDaily();
+}
+function markWorkCompleted(){
+ const rows=loadDaily();const work=val('work'),location=val('location');
+ const r=rows.find(x=>x.fields.work===work&&x.fields.location===location&&x.status!=='Completed');
+ if(!r){alert('Save a daily record first.');return}
+ r.status='Completed';r.completedAt=new Date().toISOString();saveDailyStore(rows);renderDaily();renderWorkDashboard();document.getElementById('dailyStatus').textContent='Work marked completed in this local tracker. Ensure the physical permit return, handback and cancellation process is completed at site.';
+}
+function setImage(){
+ active='pink';
+ document.getElementById('previewTitle').textContent='Pink — Permit to Work';
+}
+function switchForm(which,b){
+ active='pink';setImage();
+ if(!document.getElementById('generatedArea').classList.contains('hidden'))renderGenerated('pink');
+}
+function showImage(){
+ const area=document.getElementById('generatedArea');
+ area.classList.remove('hidden');
+ document.getElementById('imageToggle').textContent='Hide Image';
+ try{
+  renderGenerated('pink');
+  const img=document.getElementById('template');
+  if(!img.src||!img.src.startsWith('data:image/png')) throw new Error('The form image was not generated.');
+  img.style.display='block';img.style.width='100%';img.style.height='auto';img.style.minHeight='300px';
+  img.onerror=()=>{document.getElementById('previewTitle').textContent='Unable to display form — click Show Image again';};
+ }catch(err){
+  document.getElementById('previewTitle').textContent='Form preview error: '+(err?.message||'unknown error');
+  console.error('JSW form preview failed',err);
+ }
+ area.scrollIntoView({behavior:'smooth',block:'start'});
+}
+function hideImage(){document.getElementById('generatedArea').classList.add('hidden');document.getElementById('imageToggle').textContent='Show Image';}
+function toggleImageVisibility(){
+ const area=document.getElementById('generatedArea');
+ if(area.classList.contains('hidden'))showImage();else hideImage();
+}
+function formatDateDMY(value){
+ if(!value)return '';
+ const m=String(value).match(/^(\d{4})-(\d{2})-(\d{2})$/);
+ return m?`${m[3]}-${m[2]}-${m[1]}`:String(value);
+}
+function formatDateTime(value,time){
+ const d=formatDateDMY(value);const t=String(time||'').trim();
+ return d?(t?`${d} ${t}`:d):'';
+}
+function currentWorkMode(){return document.querySelector('input[name="workmode"]:checked')?.value||'Cold work';}
+function renderGenerated(which){
+ active='pink';which='pink';setImage();
+ const img=document.getElementById('template');
+ const c=document.createElement('canvas');c.width=1536;c.height=2048;
+ const g=c.getContext('2d');
+ const paper='#f7dce7';
+ const ink='#9e3d58';
+ const blue='#183d91';
+ g.fillStyle=paper;g.fillRect(0,0,c.width,c.height);
+ g.strokeStyle=ink;g.lineWidth=2;g.strokeRect(54,54,1428,1940);
+ g.textBaseline='middle';
+ function txt(t,x,y,size=22,color=ink,bold=false,align='left'){
+  g.fillStyle=color;g.font=`${bold?'bold ':''}${size}px Arial`;g.textAlign=align;
+  g.fillText(String(t??''),x,y);
+ }
+ function line(x1,y1,x2,y2,w=1){g.beginPath();g.lineWidth=w;g.moveTo(x1,y1);g.lineTo(x2,y2);g.strokeStyle=ink;g.stroke();}
+ function box(x,y,w,h){g.strokeStyle=ink;g.lineWidth=1.4;g.strokeRect(x,y,w,h);}
+ function cell(x,y,w,h,t,size=19,bold=false,fill=null){
+  if(fill){g.fillStyle=fill;g.fillRect(x,y,w,h);}
+  box(x,y,w,h);txt(t,x+8,y+h/2,size,ink,bold);
+ }
+ function entry(label,value,x,y,w,h){
+  box(x,y,w,h);txt(label,x+8,y+16,15,ink,true);txt(value||'',x+8,y+h-18,21,blue,false);
+ }
+ function centeredCell(x,y,w,h,value,size=16,fill=null){
+  if(fill){g.fillStyle=fill;g.fillRect(x,y,w,h);}box(x,y,w,h);txt(value,x+w/2,y+h/2,size,blue,true,'center');
+ }
+ function tick(x,y){txt('✓',x,y,27,blue,true);}
+ function wrap(t,x,y,maxW,size=18,color=ink,bold=false){
+  const words=String(t||'').split(/\s+/);let lineText='',yy=y;
+  g.font=`${bold?'bold ':''}${size}px Arial`;g.fillStyle=color;
+  for(const word of words){const test=lineText?lineText+' '+word:word;if(g.measureText(test).width>maxW&&lineText){txt(lineText,x,yy,size,color,bold);yy+=size+3;lineText=word;}else lineText=test;}
+  if(lineText)txt(lineText,x,yy,size,color,bold);
+ }
+ const valSafe=id=>val(id)||'';
+ const answer=id=>checklistState[id]||document.querySelector(`input[name="ans-${id}"]:checked`)?.value||'';
+ if(which==='pink'){
+  txt('JSW Steel Limited',768,82,29,ink,true,'center');
+  txt('VIJAYANAGAR WORKS (TORANGALLU), DIST: BALLARI (KARNATAKA), PIN: 583275',768,112,19,ink,true,'center');
+  txt('PERMIT TO WORK',768,151,29,'#b52f43',true,'center');
+  txt('PART — A',78,192,19,'#b52f43',true);
+  txt('Copies: Pink — Permit Applicant / Holder, White — Work Site, Green — Authoriser',768,192,16,ink,false,'center');
+  entry('PERMIT NO.',valSafe('permitno'),1130,172,330,48);
+  entry('Planned Work Schedule — '+currentWorkMode()+' — From / To',formatDateTime(valSafe('date'),valSafe('from'))+'  to  '+formatDateTime(valSafe('date'),valSafe('to')),75,225,1385,65);
+  entry('Plant',valSafe('plant'),75,290,420,65);entry('Location',valSafe('location'),495,290,570,65);entry('Agency / Contractor',valSafe('agency'),1065,290,395,65);
+  entry('WORK DESCRIPTION',valSafe('work'),75,355,1385,75);
+  entry('Permit Applicant — Name',valSafe('applicant'),75,430,510,62);entry('Permit Applicant — Signature', '',585,430,360,62);entry('Authorisation for Work / Shutdown — Name',valSafe('holder'),945,430,515,62);
+  txt('PART — B   SAFETY MEASURES TAKEN',75,520,20,'#b52f43',true);
+  const safety=[
+   'Equipment is free from flammable / hydrocarbon / toxic gases',
+   'Equipment properly drained and cleaned','Water seal has been made','Bleeders have been opened',
+   'Nitrogen purging has been done','Radioactive sources protected','Mechanical ventilation (blower)',
+   'Scaffold / ladder / grating / platform','Spill kit / containment','Cylinder / actuator resting position'
+  ];
+  const sy=545, rh=37, sx=75, sw=1385;
+  const cols=[sx,sx+75,sx+830,sx+1010,sx+1195,sx+sw];
+  ['Sr.No','SAFETY MEASURES TAKEN','REMARKS (Yes / NA)','POTENTIAL HAZARDS & SPECIAL PRECAUTIONS','REMARKS'].forEach((t,i)=>{if(i<5){const x=cols[i],w=cols[i+1]-x;cell(x,sy,w,44,t,16,true,'#f0c9d8');}});
+  safety.forEach((t,i)=>{
+   const y=sy+44+i*rh;
+   const id=checks[i]?.[1];
+   const state=id?(checklistState[id]||'VERIFY'):'';
+   const info=id?safetyMeasureInfo(id,safetyContext()):{match:false,reason:''};
+   cell(sx,y,75,rh,String(i+1),16);
+   cell(sx+75,y,755,rh,t,16);
+   centeredCell(sx+830,y,180,rh,state==='YES'?'YES':state==='NA'?'NA':info.match?'VERIFY':'',15);
+   cell(sx+1010,y,185,rh,info.match?'Potential / assess':'',13);
+   box(sx+1195,y,190,rh);
+   if(info.match)wrap(info.reason,sx+1202,y+8,176,9,ink,false);
+  });
+  const ppeY=sy+44+safety.length*rh+18;
+  txt('3. PPE, FIRE PRECAUTIONS, GAS TESTS & ASSOCIATED CERTIFICATES',75,ppeY,20,'#b52f43',true);
+  const top=ppeY+18, left=75, total=1385, aW=450,bW=485,cW=450, headH=42,rowH=36;
+  cell(left,top,aW,headH,'3A — PPE & OTHERS',17,true,'#f0c9d8');
+  cell(left+aW,top,bW,headH,'3B — FIRE PRECAUTIONS & GAS TESTS',17,true,'#f0c9d8');
+  cell(left+aW+bW,top,cW,headH,'3C — CERTIFICATES',17,true,'#f0c9d8');
+  const ppeNames=[['eye','Eye Protection'],['face','Face protection'],['ear','Ear protection'],['leg','Leg protection / Apron'],['head','Head protection'],['body','Body protection'],['harness','Full Body Safety Harness'],['ba','BA Set / ELBA'],['dust','Dust Mask'],['access','Safe Means of access'],['enclosures','Enclosures'],['roofladder','Roof Ladder'],['gascut','Gas Cutting Set']];
+  const fireNames=[['firewatch','Competent Fire Watcher'],['extinguisher','Fire Extinguisher'],['hose','Pressurizes Fire Hose'],['tender','Fire Tender'],['screens','Screen of Areas'],['explosive','Explosive Test'],['co','Carbon monoxide test'],['oxygen','Oxygen test']];
+  const certNames=[['confined','Confined Space Entry'],['loto','LOTO'],['electrical','Electrical'],['scaffold','Scaffolding'],['height','Working at Height'],['excavation','Excavation'],['lift','Heavy / Critical Lift'],['radiography','Radiography'],['pickcarry','Pick and carry']];
+  const maxRows=Math.max(ppeNames.length,fireNames.length,certNames.length);
+  for(let i=0;i<maxRows;i++){
+   const y=top+headH+i*rowH;
+   if(ppeNames[i]){const [id,n]=ppeNames[i];cell(left,y,300,rowH,n,16);centeredCell(left+300,y,150,rowH,selectedPPE[id]?'✓':'',20);}
+   else {cell(left,y,aW,rowH,'',16);}
+   if(fireNames[i]){const [id,n]=fireNames[i];cell(left+aW,y,335,rowH,n,16);centeredCell(left+aW+335,y,150,rowH,selectedPPE[id]?'✓':'',20);}
+   else cell(left+aW,y,bW,rowH,'',16);
+   if(certNames[i]){const [id,n]=certNames[i];cell(left+aW+bW,y,260,rowH,n,15);const certKey=({confined:'confined',loto:'isolation',electrical:'electrical',scaffold:'scaffold',height:'height',excavation:'excavation',lift:'lifting',radiography:'radiography',pickcarry:'lifting'})[id];const certNeeded=detected.includes(certKey)||questionState[certKey]==='Yes';const certMissing=certNeeded&&!String(certificateNumbers[id]||'').trim();const blinkFill=certMissing&&certificateBlinkPhase?'#ffe8a8':null;cell(left+aW+bW+260,y,190,rowH,certificateNumbers[id]||'',16,false,blinkFill);} 
+   else cell(left+aW+bW,y,cW,rowH,'',16);
+  }
+  const partC=top+headH+maxRows*rowH+20;
+  txt('PART — C   PERMIT APPLICANT / PERMIT HOLDER / AUTHORISER',75,partC,19,'#b52f43',true);
+  entry('Permit Applicant — Name',valSafe('applicant'),75,partC+20,430,58);entry('Contact No.','',505,partC+20,250,58);entry('Permit Holder — Name',valSafe('holder'),755,partC+20,430,58);entry('Contact No.','',1185,partC+20,275,58);
+  entry('Permit validity — From / To',formatDateTime(valSafe('date'),valSafe('from'))+' to '+formatDateTime(valSafe('date'),valSafe('to')),75,partC+78,700,58);entry('Permit Authoriser — Name','',775,partC+78,685,58);
+  const partD=partC+165;
+  txt('PART — D   PERMIT RETURN / WORK COMPLETE / CANCELLATION',75,partD,19,'#b52f43',true);
+  const dY=partD+22, dW=1385/3;
+  ['4A — WORK COMPLETE','4B — WORK NOT COMPLETE','PERMIT CANCELLATION'].forEach((t,i)=>{cell(75+i*dW,dY,dW,42,t,17,true,'#f0c9d8');cell(75+i*dW,dY+42,dW,150,'Permit Holder Signature:\\nName:\\nDate:                         Time:',16);});
+  txt('Note: This permit applies only to the location and person stated. Further work requires a valid permit.',75,partD+245,15,ink,false);
+
+ }
+ img.src=c.toDataURL('image/png');
+ const missingRequired=certificateTypes.some(([id,label,key])=>(detected.includes(key)||questionState[key]==='Yes')&&!String(certificateNumbers[id]||'').trim());
+ if(missingRequired&&!certificateBlinkTimer){certificateBlinkTimer=setInterval(()=>{certificateBlinkPhase=!certificateBlinkPhase;renderGenerated('pink');},700);}
+ if(!missingRequired&&certificateBlinkTimer){clearInterval(certificateBlinkTimer);certificateBlinkTimer=null;certificateBlinkPhase=true;}
+}
+document.getElementById('work')?.addEventListener('input',updateReviewPTWVisibility);
+document.getElementById('date').value=new Date().toISOString().slice(0,10);
+resetForNewPTW();renderWorkDashboard();showPage('prepare');showImage();
+
+// UI translations only. Work descriptions and the generated permit image remain English.
+const UI_TEXT={
+ta:{'Hot work':'Hot work','Cold work':'Cold work','Work mode':'Work mode','Work categories — select all that apply':'பணி வகைகள் — பொருந்துவன அனைத்தையும் தேர்ந்தெடுக்கவும்','Confined space entry':'மூடப்பட்ட இட நுழைவு','LOTO':'LOTO','Conveyor safety':'கன்வேயர் பாதுகாப்பு','Machine guarding':'இயந்திர பாதுகாப்பு','Work at height':'உயரத்தில் பணி','Scaffolding':'சாரக்கட்டு','Crane and lifting':'கிரேன் மற்றும் தூக்குதல்','Electrical maintenance / operation':'மின்சார பராமரிப்பு / இயக்கம்','Mechanical maintenance / operation':'இயந்திர பராமரிப்பு / இயக்கம்',
+"◈ JSW Permit Assistant":"◈ JSW அனுமதி உதவியாளர்","Original-form image preparation · Prototype":"அசல் படிவத் தயாரிப்பு · மாதிரி","Local only · No upload / no deployment":"உள்ளூரில் மட்டும் · பதிவேற்றம் / வெளியீடு இல்லை",
+"Work permit dashboard":"பணி அனுமதி பலகை","Prepare permit":"அனுமதி தயாரிக்கவும்","New PTW":"புதிய PTW","Recent work permits":"சமீபத்திய பணி அனுமதிகள்","Your 5 most recently updated work types. Open a work card to view its daily permit timeline.":"சமீபத்தில் புதுப்பிக்கப்பட்ட 5 பணிகள். தினசரி அனுமதி விவரங்களைக் காண ஒரு பணியைத் திறக்கவும்.",
+"1. Work details":"1. பணி விவரங்கள்","Work description":"பணி விளக்கம்","Describe the work to be carried out":"செய்ய வேண்டிய பணியை விவரிக்கவும்","Plant / Department":"ஆலை / துறை","Plant / department":"ஆலை / துறை","Work type":"பணி வகை","Select work type":"பணி வகையைத் தேர்ந்தெடுக்கவும்","Electrical":"மின்சாரம்","Hot work":"சூடான பணி","Cold work":"குளிர் பணி","Mechanical":"இயந்திரம்","Other":"மற்றவை","Location":"இடம்","Work location":"பணி இடம்","Agency / Contractor":"நிறுவனம் / ஒப்பந்ததாரர்","Enter name":"பெயரை உள்ளிடவும்","Planned date":"திட்டமிட்ட தேதி","From time":"தொடக்க நேரம்","To time":"முடிவு நேரம்","Applicant name":"விண்ணப்பதாரர் பெயர்","Applicant":"விண்ணப்பதாரர்","Permit holder":"அனுமதி வைத்திருப்பவர்","Analyse work & prepare questions →":"பணியைப் பகுப்பாய்வு செய்து கேள்விகளைத் தயாரிக்கவும் →",
+"2. Confirm work conditions":"2. பணி நிலைகளை உறுதிப்படுத்தவும்","Show all work conditions":"அனைத்து பணி நிலைகளையும் காட்டவும்","Show only detected conditions":"கண்டறியப்பட்ட நிலைகளை மட்டும் காட்டவும்","3. Part B — Safety measures to verify":"3. பகுதி B — சரிபார்க்க வேண்டிய பாதுகாப்பு நடவடிக்கைகள்","No applicable measures identified yet.":"பொருந்தக்கூடிய நடவடிக்கைகள் இன்னும் கண்டறியப்படவில்லை.",
+"4. Separate certificate / permit numbers":"4. தனி சான்றிதழ் / அனுமதி எண்கள்","Enter issued certificate / permit number":"வழங்கப்பட்ட சான்றிதழ் / அனுமதி எண்ணை உள்ளிடவும்","5. Task-specific PPE recommendations":"5. பணிக்கேற்ற PPE பரிந்துரைகள்","6. Daily permit register":"6. தினசரி அனுமதி பதிவேடு","Make Today's PTW":"இன்றைய PTW உருவாக்கவும்","Prepare another day":"மற்றொரு நாளைத் தயாரிக்கவும்","Mark work completed":"பணி முடிந்தது எனக் குறிக்கவும்","No daily record saved in this browser yet.":"இந்த உலாவியில் தினசரி பதிவு சேமிக்கப்படவில்லை.",
+"JSW form preview":"JSW படிவ முன்னோட்டம்","Click Show Image to display the generated form here. Changes update it automatically.":"உருவாக்கப்பட்ட படிவத்தைக் காண படத்தைக் காட்டு என்பதை அழுத்தவும். மாற்றங்கள் தானாகப் புதுப்பிக்கப்படும்.","Show Image":"படத்தைக் காட்டு","Hide Image":"படத்தை மறை","Generated JSW form":"உருவாக்கப்பட்ட JSW படிவம்","Draft · Verify manually":"வரைவு · கைமுறையாகச் சரிபார்க்கவும்","Pink · Permit to Work":"இளஞ்சிவப்பு · பணி அனுமதி","Shown on screen only. No automatic download.":"திரையில் மட்டும் காட்டப்படும். தானியங்கி பதிவிறக்கம் இல்லை.","Current analysis":"தற்போதைய பகுப்பாய்வு","Enter the work details and select Analyse.":"பணி விவரங்களை உள்ளிட்டு பகுப்பாய்வு என்பதைத் தேர்ந்தெடுக்கவும்.",
+"Yes":"ஆம்","No":"இல்லை","Not sure":"தெரியவில்லை","NA":"பொருந்தாது","Verify":"சரிபார்க்கவும்","LIKELY":"சாத்தியம்","Eye Protection":"கண் பாதுகாப்பு","Face protection":"முகப் பாதுகாப்பு","Ear protection":"காது பாதுகாப்பு","Leg protection/Apron":"கால் பாதுகாப்பு / ஏப்ரன்","Leg protection / Apron":"கால் பாதுகாப்பு / ஏப்ரன்","Head protection":"தலை பாதுகாப்பு","Body protection":"உடல் பாதுகாப்பு","Full Body Safety Harness":"முழு உடல் பாதுகாப்பு ஹார்னஸ்","BA Set/ ELBA":"BA செட் / ELBA","BA Set / ELBA":"BA செட் / ELBA","Dust Mask":"தூசி முகக்கவசம்","Safe Means of access":"பாதுகாப்பான அணுகுமுறை","Enclosures":"மூடுதல்கள்","Roof Ladder":"கூரை ஏணி","Gas Cutting Set":"வாயு வெட்டும் கருவி","Competent Fire Watcher":"தகுதியான தீ கண்காணிப்பாளர்","Fire Extinguisher":"தீ அணைப்பான்","Pressurizes Fire Hose":"அழுத்தமுள்ள தீயணைப்பு குழாய்","Fire Tender":"தீயணைப்பு வாகனம்","Screen of Areas":"பகுதி தடுப்புத் திரை","Explosive Test":"வெடிப்பு வாயு சோதனை","Carbon monoxide test":"கார்பன் மோனாக்சைடு சோதனை","Oxygen test":"ஆக்சிஜன் சோதனை",
+"Working at height / fall exposure":"உயரத்தில் பணி / விழும் அபாயம்","Confined-space entry":"மூடப்பட்ட இட நுழைவு","Electrical work / electrical exposure":"மின்சாரப் பணி / மின்சார அபாயம்","Hot work / ignition source":"சூடான பணி / தீப்பற்றும் மூலம்","Lifting / suspended load":"தூக்குதல் / தொங்கும் சுமை","Energy isolation / LOTO":"ஆற்றல் தனிமைப்படுத்தல் / LOTO","Scaffold / ladder / temporary access":"சாரக்கட்டு / ஏணி / தற்காலிக அணுகல்","Excavation / ground breaking":"அகழ்வு / நிலம் தோண்டுதல்","Radiography / radiation source":"கதிரியக்கப் பரிசோதனை / கதிர்வீச்சு மூலம்","Chemical / hazardous substance exposure":"வேதிப்பொருள் / அபாயகரப் பொருள் வெளிப்பாடு","Pressure / line opening / stored pressure":"அழுத்தம் / குழாய் திறப்பு / சேமிக்கப்பட்ட அழுத்தம்","Flammable / hydrocarbon / toxic gas and hazardous atmosphere":"எரியக்கூடிய / ஹைட்ரோகார்பன் / நச்சு வாயு அபாயம்",
+"Equipment is free from flammable / hydrocarbon / toxic gases":"கருவியில் எரியக்கூடிய / ஹைட்ரோகார்பன் / நச்சு வாயுக்கள் இல்லை","Equipment properly drained and cleaned":"கருவி முறையாக வடிகட்டி சுத்தம் செய்யப்பட்டது","Water seal has been made":"நீர் முத்திரை அமைக்கப்பட்டது","Bleeders have been opened":"ப்ளீடர்கள் திறக்கப்பட்டன","Nitrogen purging has been done":"நைட்ரஜன் சுத்திகரிப்பு செய்யப்பட்டது","Radioactive sources protected":"கதிரியக்க மூலங்கள் பாதுகாக்கப்பட்டன","Mechanical ventilation (blower)":"இயந்திர காற்றோட்டம் (ப்ளோவர்)","Scaffold / ladder / grating / platform":"சாரக்கட்டு / ஏணி / கிரேட்டிங் / மேடை","Spill kit / containment":"கசிவு கட்டுப்பாட்டு கருவித்தொகுப்பு","Cylinder / actuator resting position":"சிலிண்டர் / ஆக்சுவேட்டர் ஓய்வு நிலை",
+"Confined Space Entry Certificate / Permit":"மூடப்பட்ட இட நுழைவு சான்றிதழ் / அனுமதி","LOTO / Isolation Certificate or Permit":"LOTO / தனிமைப்படுத்தல் சான்றிதழ் அல்லது அனுமதி","Electrical Work / Electrical Isolation Certificate":"மின்சாரப் பணி / தனிமைப்படுத்தல் சான்றிதழ்","Scaffolding Inspection / Handover Certificate":"சாரக்கட்டு ஆய்வு / ஒப்படைப்பு சான்றிதழ்","Working at Height Certificate":"உயரத்தில் பணி சான்றிதழ்","Excavation Permit / Certificate":"அகழ்வு அனுமதி / சான்றிதழ்","Heavy / Critical Lift Plan or Certificate":"கனரக / முக்கிய தூக்குதல் திட்டம்","Radiography / Radiation Work Permit":"கதிரியக்கப் பணி அனுமதி","Pick and Carry / Lifting Permit":"Pick and Carry / தூக்குதல் அனுமதி",
+"Work permit":"பணி அனுமதி","Location not entered":"இடம் உள்ளிடப்படவில்லை","Date not set":"தேதி அமைக்கப்படவில்லை","Completed":"முடிந்தது","In progress":"நடைபெறுகிறது","No work permits saved yet":"பணி அனுமதிகள் இன்னும் சேமிக்கப்படவில்லை","Create first work permit":"முதல் பணி அனுமதியை உருவாக்கவும்","Open this day":"இந்த நாளைத் திறக்கவும்","Open record":"பதிவைத் திறக்கவும்","Enter the work description before saving.":"சேமிப்பதற்கு முன் பணி விளக்கத்தை உள்ளிடவும்.","No daily records saved yet.":"தினசரி பதிவுகள் இன்னும் சேமிக்கப்படவில்லை."
+},
+hi:{'Hot work':'Hot work','Cold work':'Cold work','Work mode':'Work mode','Work categories — select all that apply':'कार्य श्रेणियां — लागू सभी चुनें','Confined space entry':'सीमित स्थान में प्रवेश','LOTO':'LOTO','Conveyor safety':'कन्वेयर सुरक्षा','Machine guarding':'मशीन गार्डिंग','Work at height':'ऊंचाई पर कार्य','Scaffolding':'मचान','Crane and lifting':'क्रेन और लिफ्टिंग','Electrical maintenance / operation':'विद्युत रखरखाव / संचालन','Mechanical maintenance / operation':'मैकेनिकल रखरखाव / संचालन',
+"◈ JSW Permit Assistant":"◈ JSW परमिट सहायक","Original-form image preparation · Prototype":"मूल फॉर्म तैयारी · प्रोटोटाइप","Local only · No upload / no deployment":"केवल स्थानीय · अपलोड / तैनाती नहीं",
+"Work permit dashboard":"कार्य परमिट डैशबोर्ड","Prepare permit":"परमिट तैयार करें","New PTW":"नया PTW","Recent work permits":"हाल के कार्य परमिट","1. Work details":"1. कार्य विवरण","Work description":"कार्य विवरण","Describe the work to be carried out":"किए जाने वाले कार्य का विवरण दें","Plant / Department":"प्लांट / विभाग","Plant / department":"प्लांट / विभाग","Work type":"कार्य का प्रकार","Select work type":"कार्य का प्रकार चुनें","Electrical":"इलेक्ट्रिकल","Hot work":"हॉट वर्क","Cold work":"कोल्ड वर्क","Mechanical":"मैकेनिकल","Other":"अन्य","Location":"स्थान","Work location":"कार्य स्थान","Agency / Contractor":"एजेंसी / ठेकेदार","Enter name":"नाम दर्ज करें","Planned date":"नियोजित तिथि","From time":"प्रारंभ समय","To time":"समाप्ति समय","Applicant name":"आवेदक का नाम","Applicant":"आवेदक","Permit holder":"परमिट धारक","Analyse work & prepare questions →":"कार्य का विश्लेषण करें और प्रश्न तैयार करें →",
+"2. Confirm work conditions":"2. कार्य स्थितियों की पुष्टि करें","Show all work conditions":"सभी कार्य स्थितियां दिखाएं","Show only detected conditions":"केवल पहचानी गई स्थितियां दिखाएं","3. Part B — Safety measures to verify":"3. भाग B — सत्यापित करने के सुरक्षा उपाय","No applicable measures identified yet.":"अभी कोई लागू उपाय पहचाना नहीं गया है।","4. Separate certificate / permit numbers":"4. अलग प्रमाणपत्र / परमिट नंबर","Enter issued certificate / permit number":"जारी प्रमाणपत्र / परमिट नंबर दर्ज करें","5. Task-specific PPE recommendations":"5. कार्य-विशिष्ट PPE सुझाव","6. Daily permit register":"6. दैनिक परमिट रजिस्टर","Make Today's PTW":"आज का PTW बनाएं","Prepare another day":"दूसरा दिन तैयार करें","Mark work completed":"कार्य पूर्ण चिह्नित करें",
+"JSW form preview":"JSW फॉर्म पूर्वावलोकन","Show Image":"छवि दिखाएं","Hide Image":"छवि छिपाएं","Generated JSW form":"तैयार JSW फॉर्म","Draft · Verify manually":"ड्राफ्ट · मैन्युअल जांच करें","Pink · Permit to Work":"गुलाबी · कार्य परमिट","Current analysis":"वर्तमान विश्लेषण","Yes":"हाँ","No":"नहीं","Not sure":"निश्चित नहीं","NA":"लागू नहीं","Verify":"सत्यापित करें","LIKELY":"संभावित",
+"Eye Protection":"आंखों की सुरक्षा","Face protection":"चेहरे की सुरक्षा","Ear protection":"कानों की सुरक्षा","Leg protection/Apron":"पैरों की सुरक्षा / एप्रन","Leg protection / Apron":"पैरों की सुरक्षा / एप्रन","Head protection":"सिर की सुरक्षा","Body protection":"शरीर की सुरक्षा","Full Body Safety Harness":"फुल बॉडी सेफ्टी हार्नेस","BA Set/ ELBA":"BA सेट / ELBA","BA Set / ELBA":"BA सेट / ELBA","Dust Mask":"डस्ट मास्क","Safe Means of access":"सुरक्षित पहुंच मार्ग","Enclosures":"आवरण","Roof Ladder":"छत की सीढ़ी","Gas Cutting Set":"गैस कटिंग सेट","Competent Fire Watcher":"प्रशिक्षित अग्नि प्रहरी","Fire Extinguisher":"अग्निशामक","Pressurizes Fire Hose":"दबावयुक्त फायर होज़","Fire Tender":"फायर टेंडर","Screen of Areas":"क्षेत्र अवरोध स्क्रीन","Explosive Test":"विस्फोटक गैस परीक्षण","Carbon monoxide test":"कार्बन मोनोऑक्साइड परीक्षण","Oxygen test":"ऑक्सीजन परीक्षण",
+"Working at height / fall exposure":"ऊंचाई पर कार्य / गिरने का खतरा","Confined-space entry":"सीमित स्थान में प्रवेश","Electrical work / electrical exposure":"विद्युत कार्य / विद्युत जोखिम","Hot work / ignition source":"हॉट वर्क / प्रज्वलन स्रोत","Lifting / suspended load":"उठाने का कार्य / लटका हुआ भार","Energy isolation / LOTO":"ऊर्जा पृथक्करण / LOTO","Scaffold / ladder / temporary access":"मचान / सीढ़ी / अस्थायी पहुंच","Excavation / ground breaking":"खुदाई / भूमि तोड़ना","Radiography / radiation source":"रेडियोग्राफी / विकिरण स्रोत","Chemical / hazardous substance exposure":"रसायन / खतरनाक पदार्थ का संपर्क","Pressure / line opening / stored pressure":"दबाव / लाइन खोलना / संचित दबाव","Flammable / hydrocarbon / toxic gas and hazardous atmosphere":"ज्वलनशील / हाइड्रोकार्बन / विषैली गैस का खतरा",
+"Equipment is free from flammable / hydrocarbon / toxic gases":"उपकरण ज्वलनशील / हाइड्रोकार्बन / विषैली गैसों से मुक्त है","Equipment properly drained and cleaned":"उपकरण को ठीक से खाली और साफ किया गया","Water seal has been made":"वॉटर सील बनाई गई","Bleeders have been opened":"ब्लीडर खोले गए","Nitrogen purging has been done":"नाइट्रोजन पर्जिंग की गई","Radioactive sources protected":"रेडियोधर्मी स्रोत सुरक्षित किए गए","Mechanical ventilation (blower)":"यांत्रिक वेंटिलेशन (ब्लोअर)","Scaffold / ladder / grating / platform":"मचान / सीढ़ी / ग्रेटिंग / प्लेटफॉर्म","Spill kit / containment":"स्पिल किट / रोकथाम","Cylinder / actuator resting position":"सिलेंडर / एक्ट्यूएटर सुरक्षित स्थिति",
+"Confined Space Entry Certificate / Permit":"सीमित स्थान प्रवेश प्रमाणपत्र / परमिट","LOTO / Isolation Certificate or Permit":"LOTO / पृथक्करण प्रमाणपत्र या परमिट","Electrical Work / Electrical Isolation Certificate":"विद्युत कार्य / पृथक्करण प्रमाणपत्र","Scaffolding Inspection / Handover Certificate":"मचान निरीक्षण / हैंडओवर प्रमाणपत्र","Working at Height Certificate":"ऊंचाई पर कार्य प्रमाणपत्र","Excavation Permit / Certificate":"खुदाई परमिट / प्रमाणपत्र","Heavy / Critical Lift Plan or Certificate":"भारी / महत्वपूर्ण लिफ्ट योजना","Radiography / Radiation Work Permit":"रेडियोग्राफी / विकिरण कार्य परमिट","Pick and Carry / Lifting Permit":"पिक एंड कैरी / लिफ्टिंग परमिट",
+"Work permit":"कार्य परमिट","Location not entered":"स्थान दर्ज नहीं","Date not set":"तिथि निर्धारित नहीं","Completed":"पूर्ण","In progress":"प्रगति पर","No work permits saved yet":"अभी कोई कार्य परमिट सहेजा नहीं गया","Create first work permit":"पहला कार्य परमिट बनाएं","Open this day":"यह दिन खोलें","Open record":"रिकॉर्ड खोलें","Enter the work description before saving.":"सहेजने से पहले कार्य विवरण दर्ज करें।"
+},
+kn:{'Hot work':'Hot work','Cold work':'Cold work','Work mode':'Work mode','Work categories — select all that apply':'ಕೆಲಸದ ವರ್ಗಗಳು — ಅನ್ವಯಿಸುವ ಎಲ್ಲವನ್ನೂ ಆಯ್ಕೆಮಾಡಿ','Confined space entry':'ಸೀಮಿತ ಸ್ಥಳ ಪ್ರವೇಶ','LOTO':'LOTO','Conveyor safety':'ಕನ್ವೇಯರ್ ಸುರಕ್ಷತೆ','Machine guarding':'ಯಂತ್ರದ ರಕ್ಷಣೆ','Work at height':'ಎತ್ತರದಲ್ಲಿ ಕೆಲಸ','Scaffolding':'ಸ್ಕಾಫೋಲ್ಡಿಂಗ್','Crane and lifting':'ಕ್ರೇನ್ ಮತ್ತು ಎತ್ತುವಿಕೆ','Electrical maintenance / operation':'ವಿದ್ಯುತ್ ನಿರ್ವಹಣೆ / ಕಾರ್ಯಾಚರಣೆ','Mechanical maintenance / operation':'ಯಾಂತ್ರಿಕ ನಿರ್ವಹಣೆ / ಕಾರ್ಯಾಚರಣೆ',
+"◈ JSW Permit Assistant":"◈ JSW ಪರವಾನಗಿ ಸಹಾಯಕ","Original-form image preparation · Prototype":"ಮೂಲ ಫಾರ್ಮ್ ತಯಾರಿ · ಮಾದರಿ","Local only · No upload / no deployment":"ಸ್ಥಳೀಯವಾಗಿ ಮಾತ್ರ · ಅಪ್‌ಲೋಡ್ / ನಿಯೋಜನೆ ಇಲ್ಲ",
+"Work permit dashboard":"ಕೆಲಸದ ಪರವಾನಗಿ ಡ್ಯಾಶ್‌ಬೋರ್ಡ್","Prepare permit":"ಪರವಾನಗಿ ತಯಾರಿಸಿ","New PTW":"ಹೊಸ PTW","Recent work permits":"ಇತ್ತೀಚಿನ ಕೆಲಸದ ಪರವಾನಗಿಗಳು","1. Work details":"1. ಕೆಲಸದ ವಿವರಗಳು","Work description":"ಕೆಲಸದ ವಿವರಣೆ","Describe the work to be carried out":"ಮಾಡಬೇಕಾದ ಕೆಲಸವನ್ನು ವಿವರಿಸಿ","Plant / Department":"ಪ್ಲಾಂಟ್ / ವಿಭಾಗ","Plant / department":"ಪ್ಲಾಂಟ್ / ವಿಭಾಗ","Work type":"ಕೆಲಸದ ಪ್ರಕಾರ","Select work type":"ಕೆಲಸದ ಪ್ರಕಾರ ಆಯ್ಕೆಮಾಡಿ","Electrical":"ವಿದ್ಯುತ್","Hot work":"ಹಾಟ್ ವರ್ಕ್","Cold work":"ಕೋಲ್ಡ್ ವರ್ಕ್","Mechanical":"ಯಾಂತ್ರಿಕ","Other":"ಇತರೆ","Location":"ಸ್ಥಳ","Work location":"ಕೆಲಸದ ಸ್ಥಳ","Agency / Contractor":"ಏಜೆನ್ಸಿ / ಗುತ್ತಿಗೆದಾರ","Enter name":"ಹೆಸರು ನಮೂದಿಸಿ","Planned date":"ಯೋಜಿತ ದಿನಾಂಕ","From time":"ಪ್ರಾರಂಭ ಸಮಯ","To time":"ಮುಕ್ತಾಯ ಸಮಯ","Applicant name":"ಅರ್ಜಿದಾರರ ಹೆಸರು","Applicant":"ಅರ್ಜಿದಾರ","Permit holder":"ಪರವಾನಗಿ ಹೊಂದಿರುವವರು","Analyse work & prepare questions →":"ಕೆಲಸ ವಿಶ್ಲೇಷಿಸಿ ಮತ್ತು ಪ್ರಶ್ನೆಗಳನ್ನು ತಯಾರಿಸಿ →",
+"2. Confirm work conditions":"2. ಕೆಲಸದ ಪರಿಸ್ಥಿತಿಗಳನ್ನು ದೃಢೀಕರಿಸಿ","Show all work conditions":"ಎಲ್ಲಾ ಕೆಲಸದ ಪರಿಸ್ಥಿತಿಗಳನ್ನು ತೋರಿಸಿ","Show only detected conditions":"ಪತ್ತೆಯಾದ ಪರಿಸ್ಥಿತಿಗಳನ್ನು ಮಾತ್ರ ತೋರಿಸಿ","3. Part B — Safety measures to verify":"3. ಭಾಗ B — ಪರಿಶೀಲಿಸಬೇಕಾದ ಸುರಕ್ಷತಾ ಕ್ರಮಗಳು","No applicable measures identified yet.":"ಇನ್ನೂ ಅನ್ವಯಿಸುವ ಕ್ರಮಗಳು ಗುರುತಿಸಲಾಗಿಲ್ಲ.","4. Separate certificate / permit numbers":"4. ಪ್ರತ್ಯೇಕ ಪ್ರಮಾಣಪತ್ರ / ಪರವಾನಗಿ ಸಂಖ್ಯೆಗಳು","Enter issued certificate / permit number":"ನೀಡಲಾದ ಪ್ರಮಾಣಪತ್ರ / ಪರವಾನಗಿ ಸಂಖ್ಯೆಯನ್ನು ನಮೂದಿಸಿ","5. Task-specific PPE recommendations":"5. ಕೆಲಸಕ್ಕೆ ಸಂಬಂಧಿಸಿದ PPE ಸಲಹೆಗಳು","6. Daily permit register":"6. ದೈನಂದಿನ ಪರವಾನಗಿ ನೋಂದಣಿ","Make Today's PTW":"ಇಂದಿನ PTW ರಚಿಸಿ","Prepare another day":"ಮತ್ತೊಂದು ದಿನ ತಯಾರಿಸಿ","Mark work completed":"ಕೆಲಸ ಪೂರ್ಣವಾಗಿದೆ ಎಂದು ಗುರುತಿಸಿ",
+"JSW form preview":"JSW ಫಾರ್ಮ್ ಪೂರ್ವವೀಕ್ಷಣೆ","Show Image":"ಚಿತ್ರ ತೋರಿಸಿ","Hide Image":"ಚಿತ್ರ ಮರೆಮಾಡಿ","Generated JSW form":"ರಚಿಸಿದ JSW ಫಾರ್ಮ್","Draft · Verify manually":"ಕರಡು · ಕೈಯಾರೆ ಪರಿಶೀಲಿಸಿ","Pink · Permit to Work":"ಗುಲಾಬಿ · ಕೆಲಸದ ಪರವಾನಗಿ","Current analysis":"ಪ್ರಸ್ತುತ ವಿಶ್ಲೇಷಣೆ","Yes":"ಹೌದು","No":"ಇಲ್ಲ","Not sure":"ಖಚಿತವಿಲ್ಲ","NA":"ಅನ್ವಯಿಸುವುದಿಲ್ಲ","Verify":"ಪರಿಶೀಲಿಸಿ","LIKELY":"ಸಂಭಾವ್ಯ",
+"Eye Protection":"ಕಣ್ಣಿನ ರಕ್ಷಣೆ","Face protection":"ಮುಖದ ರಕ್ಷಣೆ","Ear protection":"ಕಿವಿಯ ರಕ್ಷಣೆ","Leg protection/Apron":"ಕಾಲಿನ ರಕ್ಷಣೆ / ಏಪ್ರನ್","Leg protection / Apron":"ಕಾಲಿನ ರಕ್ಷಣೆ / ಏಪ್ರನ್","Head protection":"ತಲೆಯ ರಕ್ಷಣೆ","Body protection":"ದೇಹದ ರಕ್ಷಣೆ","Full Body Safety Harness":"ಪೂರ್ಣ ದೇಹದ ಸುರಕ್ಷತಾ ಹಾರ್ನೆಸ್","BA Set/ ELBA":"BA ಸೆಟ್ / ELBA","BA Set / ELBA":"BA ಸೆಟ್ / ELBA","Dust Mask":"ಧೂಳಿನ ಮುಖವಾಡ","Safe Means of access":"ಸುರಕ್ಷಿತ ಪ್ರವೇಶ ಮಾರ್ಗ","Enclosures":"ಆವರಣಗಳು","Roof Ladder":"ಮೇಲ್ಛಾವಣಿ ಏಣಿ","Gas Cutting Set":"ಗ್ಯಾಸ್ ಕಟಿಂಗ್ ಸೆಟ್","Competent Fire Watcher":"ತರಬೇತಿ ಪಡೆದ ಅಗ್ನಿ ಕಾವಲುಗಾರ","Fire Extinguisher":"ಅಗ್ನಿಶಾಮಕ","Pressurizes Fire Hose":"ಒತ್ತಡದ ಅಗ್ನಿಶಾಮಕ ಹೋಸ್","Fire Tender":"ಅಗ್ನಿಶಾಮಕ ವಾಹನ","Screen of Areas":"ಪ್ರದೇಶದ ತಡೆ","Explosive Test":"ಸ್ಫೋಟಕ ಅನಿಲ ಪರೀಕ್ಷೆ","Carbon monoxide test":"ಕಾರ್ಬನ್ ಮಾನಾಕ್ಸೈಡ್ ಪರೀಕ್ಷೆ","Oxygen test":"ಆಮ್ಲಜನಕ ಪರೀಕ್ಷೆ",
+"Working at height / fall exposure":"ಎತ್ತರದಲ್ಲಿ ಕೆಲಸ / ಬೀಳುವ ಅಪಾಯ","Confined-space entry":"ಸೀಮಿತ ಸ್ಥಳ ಪ್ರವೇಶ","Electrical work / electrical exposure":"ವಿದ್ಯುತ್ ಕೆಲಸ / ವಿದ್ಯುತ್ ಅಪಾಯ","Hot work / ignition source":"ಬಿಸಿ ಕೆಲಸ / ಬೆಂಕಿ ಹೊತ್ತಿಸುವ ಮೂಲ","Lifting / suspended load":"ಎತ್ತುವ ಕೆಲಸ / ನೇತಾಡುವ ಭಾರ","Energy isolation / LOTO":"ಶಕ್ತಿ ಪ್ರತ್ಯೇಕಿಸುವಿಕೆ / LOTO","Scaffold / ladder / temporary access":"ಸ್ಕಾಫೋಲ್ಡ್ / ಏಣಿ / ತಾತ್ಕಾಲಿಕ ಪ್ರವೇಶ","Excavation / ground breaking":"ಅಗೆತ / ನೆಲ ಒಡೆಯುವಿಕೆ","Radiography / radiation source":"ರೇಡಿಯೋಗ್ರಫಿ / ವಿಕಿರಣ ಮೂಲ","Chemical / hazardous substance exposure":"ರಾಸಾಯನಿಕ / ಅಪಾಯಕಾರಿ ವಸ್ತು ಸಂಪರ್ಕ","Pressure / line opening / stored pressure":"ಒತ್ತಡ / ಲೈನ್ ತೆರೆಯುವಿಕೆ / ಸಂಗ್ರಹಿತ ಒತ್ತಡ","Flammable / hydrocarbon / toxic gas and hazardous atmosphere":"ದಹನಶೀಲ / ಹೈಡ್ರೋಕಾರ್ಬನ್ / ವಿಷಕಾರಿ ಅನಿಲದ ಅಪಾಯ",
+"Equipment is free from flammable / hydrocarbon / toxic gases":"ಉಪಕರಣದಲ್ಲಿ ದಹನಶೀಲ / ಹೈಡ್ರೋಕಾರ್ಬನ್ / ವಿಷಕಾರಿ ಅನಿಲಗಳಿಲ್ಲ","Equipment properly drained and cleaned":"ಉಪಕರಣವನ್ನು ಸರಿಯಾಗಿ ಖಾಲಿ ಮಾಡಿ ಸ್ವಚ್ಛಗೊಳಿಸಲಾಗಿದೆ","Water seal has been made":"ನೀರಿನ ಸೀಲ್ ಮಾಡಲಾಗಿದೆ","Bleeders have been opened":"ಬ್ಲೀಡರ್‌ಗಳನ್ನು ತೆರೆಯಲಾಗಿದೆ","Nitrogen purging has been done":"ನೈಟ್ರೋಜನ್ ಪರ್ಜಿಂಗ್ ಮಾಡಲಾಗಿದೆ","Radioactive sources protected":"ವಿಕಿರಣ ಮೂಲಗಳನ್ನು ರಕ್ಷಿಸಲಾಗಿದೆ","Mechanical ventilation (blower)":"ಯಾಂತ್ರಿಕ ಗಾಳಿಯಾಡಿಸುವಿಕೆ (ಬ್ಲೋವರ್)","Scaffold / ladder / grating / platform":"ಸ್ಕಾಫೋಲ್ಡ್ / ಏಣಿ / ಗ್ರೇಟಿಂಗ್ / ವೇದಿಕೆ","Spill kit / containment":"ಸೋರಿಕೆ ನಿಯಂತ್ರಣ ಕಿಟ್","Cylinder / actuator resting position":"ಸಿಲಿಂಡರ್ / ಆಕ್ಟ್ಯುವೇಟರ್ ಸುರಕ್ಷಿತ ಸ್ಥಿತಿ",
+"Confined Space Entry Certificate / Permit":"ಸೀಮಿತ ಸ್ಥಳ ಪ್ರವೇಶ ಪ್ರಮಾಣಪತ್ರ / ಪರವಾನಗಿ","LOTO / Isolation Certificate or Permit":"LOTO / ಪ್ರತ್ಯೇಕಿಸುವಿಕೆ ಪ್ರಮಾಣಪತ್ರ ಅಥವಾ ಪರವಾನಗಿ","Electrical Work / Electrical Isolation Certificate":"ವಿದ್ಯುತ್ ಕೆಲಸ / ಪ್ರತ್ಯೇಕಿಸುವಿಕೆ ಪ್ರಮಾಣಪತ್ರ","Scaffolding Inspection / Handover Certificate":"ಸ್ಕಾಫೋಲ್ಡ್ ಪರಿಶೀಲನೆ / ಹಸ್ತಾಂತರ ಪ್ರಮಾಣಪತ್ರ","Working at Height Certificate":"ಎತ್ತರದಲ್ಲಿ ಕೆಲಸದ ಪ್ರಮಾಣಪತ್ರ","Excavation Permit / Certificate":"ಅಗೆತ ಪರವಾನಗಿ / ಪ್ರಮಾಣಪತ್ರ","Heavy / Critical Lift Plan or Certificate":"ಭಾರೀ / ಪ್ರಮುಖ ಲಿಫ್ಟ್ ಯೋಜನೆ","Radiography / Radiation Work Permit":"ರೇಡಿಯೋಗ್ರಫಿ / ವಿಕಿರಣ ಕೆಲಸದ ಪರವಾನಗಿ","Pick and Carry / Lifting Permit":"ಪಿಕ್ ಮತ್ತು ಕ್ಯಾರಿ / ಎತ್ತುವ ಪರವಾನಗಿ",
+"Work permit":"ಕೆಲಸದ ಪರವಾನಗಿ","Location not entered":"ಸ್ಥಳ ನಮೂದಿಸಿಲ್ಲ","Date not set":"ದಿನಾಂಕ ನಿಗದಿಯಾಗಿಲ್ಲ","Completed":"ಪೂರ್ಣಗೊಂಡಿದೆ","In progress":"ಪ್ರಗತಿಯಲ್ಲಿದೆ","No work permits saved yet":"ಇನ್ನೂ ಕೆಲಸದ ಪರವಾನಗಿಗಳನ್ನು ಉಳಿಸಿಲ್ಲ","Create first work permit":"ಮೊದಲ ಕೆಲಸದ ಪರವಾನಗಿ ರಚಿಸಿ","Open this day":"ಈ ದಿನ ತೆರೆಯಿರಿ","Open record":"ದಾಖಲೆ ತೆರೆಯಿರಿ","Enter the work description before saving.":"ಉಳಿಸುವ ಮೊದಲು ಕೆಲಸದ ವಿವರಣೆ ನಮೂದಿಸಿ."
+}
+};
+
+UI_TEXT.te={
+"◈ JSW Permit Assistant":"◈ JSW పర్మిట్ సహాయకుడు","Original-form image preparation · Prototype":"అసలు ఫారమ్ చిత్రం తయారీ · నమూనా","Local only · No upload / no deployment":"స్థానికంగా మాత్రమే · అప్‌లోడ్ / డిప్లాయ్‌మెంట్ లేదు",
+"Work permit dashboard":"పని పర్మిట్ డ్యాష్‌బోర్డ్","Prepare permit":"పర్మిట్ సిద్ధం చేయండి","New PTW":"కొత్త PTW","Recent work permits":"ఇటీవలి పని పర్మిట్లు",
+"Work categories — select all that apply":"పని వర్గాలు — వర్తించే అన్నింటినీ ఎంచుకోండి","Confined space entry":"పరిమిత స్థల ప్రవేశం","LOTO":"LOTO","Conveyor safety":"కన్వేయర్ భద్రత","Machine guarding":"యంత్ర రక్షణ","Work at height":"ఎత్తులో పని","Scaffolding":"స్కాఫోల్డింగ్","Crane and lifting":"క్రేన్ మరియు లిఫ్టింగ్","Electrical maintenance / operation":"విద్యుత్ నిర్వహణ / ఆపరేషన్","Mechanical maintenance / operation":"మెకానికల్ నిర్వహణ / ఆపరేషన్",
+"1. Work details":"1. పని వివరాలు","Work description":"పని వివరణ","Describe the work to be carried out":"చేయాల్సిన పనిని వివరించండి","Plant / Department":"ప్లాంట్ / విభాగం","Plant / department":"ప్లాంట్ / విభాగం","Work type":"పని రకం","Select work type":"పని రకాన్ని ఎంచుకోండి","Electrical":"విద్యుత్","Hot work":"హాట్ వర్క్","Cold work":"కోల్డ్ వర్క్","Mechanical":"మెకానికల్","Other":"ఇతర","Location":"ప్రదేశం","Work location":"పని ప్రదేశం","Agency / Contractor":"ఏజెన్సీ / కాంట్రాక్టర్","Enter name":"పేరు నమోదు చేయండి","Planned date":"ప్రణాళిక తేదీ","From time":"ప్రారంభ సమయం","To time":"ముగింపు సమయం","Applicant name":"దరఖాస్తుదారు పేరు","Applicant":"దరఖాస్తుదారు","Permit holder":"పర్మిట్ హోల్డర్",
+"2. Confirm work conditions":"2. పని పరిస్థితులను నిర్ధారించండి","Show all work conditions":"అన్ని పని పరిస్థితులను చూపించండి","Show only detected conditions":"గుర్తించిన పరిస్థితులను మాత్రమే చూపించండి","3. Part B — Safety measures to verify":"3. భాగం B — ధృవీకరించాల్సిన భద్రతా చర్యలు","No applicable measures identified yet.":"వర్తించే చర్యలు ఇంకా గుర్తించబడలేదు.",
+"4. Separate certificate / permit numbers":"4. ప్రత్యేక సర్టిఫికేట్ / పర్మిట్ నంబర్లు","Enter issued certificate / permit number":"జారీ చేసిన సర్టిఫికేట్ / పర్మిట్ నంబర్ నమోదు చేయండి","5. Task-specific PPE recommendations":"5. పనికి సంబంధించిన PPE సూచనలు","6. Daily permit register":"6. రోజువారీ పర్మిట్ రిజిస్టర్","Make Today's PTW":"ఈరోజు PTW సృష్టించండి","Prepare another day":"మరో రోజును సిద్ధం చేయండి","Mark work completed":"పని పూర్తయినట్లు గుర్తించండి",
+"JSW form preview":"JSW ఫారమ్ ప్రివ్యూ","Show Image":"చిత్రాన్ని చూపించండి","Hide Image":"చిత్రాన్ని దాచండి","Generated JSW form":"రూపొందించిన JSW ఫారమ్","Draft · Verify manually":"డ్రాఫ్ట్ · మాన్యువల్‌గా ధృవీకరించండి","Pink · Permit to Work":"పింక్ · పని పర్మిట్","Current analysis":"ప్రస్తుత విశ్లేషణ","Yes":"అవును","No":"కాదు","Not sure":"తెలియదు","NA":"వర్తించదు","Verify":"ధృవీకరించండి","LIKELY":"అవకాశం",
+"Eye Protection":"కంటి రక్షణ","Face protection":"ముఖ రక్షణ","Ear protection":"చెవి రక్షణ","Leg protection/Apron":"కాళ్ల రక్షణ / ఆప్రాన్","Leg protection / Apron":"కాళ్ల రక్షణ / ఆప్రాన్","Head protection":"తల రక్షణ","Body protection":"శరీర రక్షణ","Full Body Safety Harness":"పూర్తి శరీర సేఫ్టీ హార్నెస్","BA Set/ ELBA":"BA సెట్ / ELBA","BA Set / ELBA":"BA సెట్ / ELBA","Dust Mask":"డస్ట్ మాస్క్","Safe Means of access":"సురక్షిత ప్రవేశ మార్గం","Enclosures":"ఎన్‌క్లోజర్లు","Roof Ladder":"పైకప్పు నిచ్చెన","Gas Cutting Set":"గ్యాస్ కట్టింగ్ సెట్",
+"Competent Fire Watcher":"నైపుణ్యం కలిగిన ఫైర్ వాచర్","Fire Extinguisher":"అగ్నిమాపక పరికరం","Pressurizes Fire Hose":"ఒత్తిడితో కూడిన ఫైర్ హోస్","Fire Tender":"ఫైర్ టెండర్","Screen of Areas":"ప్రాంతాల రక్షణ తెర","Explosive Test":"పేలుడు వాయు పరీక్ష","Carbon monoxide test":"కార్బన్ మోనాక్సైడ్ పరీక్ష","Oxygen test":"ఆక్సిజన్ పరీక్ష",
+"Equipment is free from flammable / hydrocarbon / toxic gases":"పరికరంలో మండే / హైడ్రోకార్బన్ / విష వాయువులు లేవు","Equipment properly drained and cleaned":"పరికరాన్ని సరిగ్గా డ్రెయిన్ చేసి శుభ్రం చేశారు","Water seal has been made":"వాటర్ సీల్ ఏర్పాటు చేశారు","Bleeders have been opened":"బ్లీడర్లు తెరిచారు","Nitrogen purging has been done":"నైట్రోజన్ పర్జింగ్ చేశారు","Radioactive sources protected":"రేడియోధార్మిక మూలాలను రక్షించారు","Mechanical ventilation (blower)":"మెకానికల్ వెంటిలేషన్ (బ్లోవర్)","Scaffold / ladder / grating / platform":"స్కాఫోల్డ్ / నిచ్చెన / గ్రేటింగ్ / ప్లాట్‌ఫారమ్","Spill kit / containment":"స్పిల్ కిట్ / నియంత్రణ","Cylinder / actuator resting position":"సిలిండర్ / యాక్చుయేటర్ సురక్షిత స్థితి",
+"Work permit":"పని పర్మిట్","Location not entered":"ప్రదేశం నమోదు చేయలేదు","Date not set":"తేదీ సెట్ చేయలేదు","Completed":"పూర్తయింది","In progress":"పురోగతిలో ఉంది","No work permits saved yet":"ఇంకా పని పర్మిట్లు సేవ్ చేయలేదు","Create first work permit":"మొదటి పని పర్మిట్ సృష్టించండి","Open this day":"ఈ రోజును తెరవండి","Open record":"రికార్డును తెరవండి","Enter the work description before saving.":"సేవ్ చేయడానికి ముందు పని వివరణ నమోదు చేయండి."
+};
+UI_TEXT.ml={
+"◈ JSW Permit Assistant":"◈ JSW പെർമിറ്റ് സഹായി","Original-form image preparation · Prototype":"യഥാർത്ഥ ഫോമിന്റെ ചിത്രം തയ്യാറാക്കൽ · മാതൃക","Local only · No upload / no deployment":"ലോക്കലിൽ മാത്രം · അപ്‌ലോഡ് / ഡിപ്ലോയ്‌മെന്റ് ഇല്ല",
+"Work permit dashboard":"വർക്ക് പെർമിറ്റ് ഡാഷ്ബോർഡ്","Prepare permit":"പെർമിറ്റ് തയ്യാറാക്കുക","New PTW":"പുതിയ PTW","Recent work permits":"സമീപകാല വർക്ക് പെർമിറ്റുകൾ",
+"Work categories — select all that apply":"ജോലി വിഭാഗങ്ങൾ — ബാധകമായവ എല്ലാം തിരഞ്ഞെടുക്കുക","Confined space entry":"പരിമിത ഇടത്തിലേക്കുള്ള പ്രവേശനം","LOTO":"LOTO","Conveyor safety":"കൺവെയർ സുരക്ഷ","Machine guarding":"മെഷീൻ ഗാർഡിംഗ്","Work at height":"ഉയരത്തിലുള്ള ജോലി","Scaffolding":"സ്കാഫോൾഡിംഗ്","Crane and lifting":"ക്രെയിൻ, ലിഫ്റ്റിംഗ്","Electrical maintenance / operation":"ഇലക്ട്രിക്കൽ അറ്റകുറ്റപ്പണി / പ്രവർത്തനം","Mechanical maintenance / operation":"മെക്കാനിക്കൽ അറ്റകുറ്റപ്പണി / പ്രവർത്തനം",
+"1. Work details":"1. ജോലി വിവരങ്ങൾ","Work description":"ജോലിയുടെ വിവരണം","Describe the work to be carried out":"ചെയ്യേണ്ട ജോലി വിവരിക്കുക","Plant / Department":"പ്ലാന്റ് / വകുപ്പ്","Plant / department":"പ്ലാന്റ് / വകുപ്പ്","Work type":"ജോലിയുടെ തരം","Select work type":"ജോലിയുടെ തരം തിരഞ്ഞെടുക്കുക","Electrical":"ഇലക്ട്രിക്കൽ","Hot work":"ഹോട്ട് വർക്ക്","Cold work":"കോൾഡ് വർക്ക്","Mechanical":"മെക്കാനിക്കൽ","Other":"മറ്റുള്ളവ","Location":"സ്ഥലം","Work location":"ജോലി സ്ഥലം","Agency / Contractor":"ഏജൻസി / കോൺട്രാക്ടർ","Enter name":"പേര് നൽകുക","Planned date":"ആസൂത്രിത തീയതി","From time":"ആരംഭ സമയം","To time":"അവസാന സമയം","Applicant name":"അപേക്ഷകന്റെ പേര്","Applicant":"അപേക്ഷകൻ","Permit holder":"പെർമിറ്റ് ഉടമ",
+"2. Confirm work conditions":"2. ജോലി സാഹചര്യങ്ങൾ സ്ഥിരീകരിക്കുക","Show all work conditions":"എല്ലാ ജോലി സാഹചര്യങ്ങളും കാണിക്കുക","Show only detected conditions":"കണ്ടെത്തിയ സാഹചര്യങ്ങൾ മാത്രം കാണിക്കുക","3. Part B — Safety measures to verify":"3. ഭാഗം B — പരിശോധിക്കേണ്ട സുരക്ഷാ നടപടികൾ","No applicable measures identified yet.":"ബാധകമായ നടപടികളൊന്നും ഇതുവരെ കണ്ടെത്തിയിട്ടില്ല.",
+"4. Separate certificate / permit numbers":"4. പ്രത്യേക സർട്ടിഫിക്കറ്റ് / പെർമിറ്റ് നമ്പറുകൾ","Enter issued certificate / permit number":"നൽകിയ സർട്ടിഫിക്കറ്റ് / പെർമിറ്റ് നമ്പർ നൽകുക","5. Task-specific PPE recommendations":"5. ജോലിക്ക് അനുയോജ്യമായ PPE നിർദ്ദേശങ്ങൾ","6. Daily permit register":"6. ദൈനംദിന പെർമിറ്റ് രജിസ്റ്റർ","Make Today's PTW":"ഇന്നത്തെ PTW സൃഷ്ടിക്കുക","Prepare another day":"മറ്റൊരു ദിവസം തയ്യാറാക്കുക","Mark work completed":"ജോലി പൂർത്തിയായതായി അടയാളപ്പെടുത്തുക",
+"JSW form preview":"JSW ഫോം പ്രിവ്യൂ","Show Image":"ചിത്രം കാണിക്കുക","Hide Image":"ചിത്രം മറയ്ക്കുക","Generated JSW form":"സൃഷ്ടിച്ച JSW ഫോം","Draft · Verify manually":"ഡ്രാഫ്റ്റ് · നേരിട്ട് പരിശോധിക്കുക","Pink · Permit to Work":"പിങ്ക് · വർക്ക് പെർമിറ്റ്","Current analysis":"നിലവിലെ വിശകലനം","Yes":"അതെ","No":"ഇല്ല","Not sure":"ഉറപ്പില്ല","NA":"ബാധകമല്ല","Verify":"പരിശോധിക്കുക","LIKELY":"സാധ്യത",
+"Eye Protection":"കണ്ണിന്റെ സംരക്ഷണം","Face protection":"മുഖ സംരക്ഷണം","Ear protection":"ചെവിയുടെ സംരക്ഷണം","Leg protection/Apron":"കാലുകളുടെ സംരക്ഷണം / ഏപ്രൺ","Leg protection / Apron":"കാലുകളുടെ സംരക്ഷണം / ഏപ്രൺ","Head protection":"തലയുടെ സംരക്ഷണം","Body protection":"ശരീര സംരക്ഷണം","Full Body Safety Harness":"ഫുൾ ബോഡി സേഫ്റ്റി ഹാർനെസ്","BA Set/ ELBA":"BA സെറ്റ് / ELBA","BA Set / ELBA":"BA സെറ്റ് / ELBA","Dust Mask":"ഡസ്റ്റ് മാസ്ക്","Safe Means of access":"സുരക്ഷിത പ്രവേശന മാർഗം","Enclosures":"എൻക്ലോഷറുകൾ","Roof Ladder":"റൂഫ് ലാഡർ","Gas Cutting Set":"ഗ്യാസ് കട്ടിംഗ് സെറ്റ്",
+"Competent Fire Watcher":"പരിശീലനം ലഭിച്ച ഫയർ വാച്ചർ","Fire Extinguisher":"അഗ്നിശമനി","Pressurizes Fire Hose":"മർദ്ദമുള്ള ഫയർ ഹോസ്","Fire Tender":"ഫയർ ടെൻഡർ","Screen of Areas":"പ്രദേശ സംരക്ഷണ സ്ക്രീൻ","Explosive Test":"സ്ഫോടന വാതക പരിശോധന","Carbon monoxide test":"കാർബൺ മോണോക്സൈഡ് പരിശോധന","Oxygen test":"ഓക്സിജൻ പരിശോധന",
+"Equipment is free from flammable / hydrocarbon / toxic gases":"ഉപകരണത്തിൽ കത്തുന്ന / ഹൈഡ്രോകാർബൺ / വിഷവാതകങ്ങൾ ഇല്ല","Equipment properly drained and cleaned":"ഉപകരണം ശരിയായി ഡ്രെയിൻ ചെയ്ത് വൃത്തിയാക്കി","Water seal has been made":"വാട്ടർ സീൽ സ്ഥാപിച്ചു","Bleeders have been opened":"ബ്ലീഡറുകൾ തുറന്നു","Nitrogen purging has been done":"നൈട്രജൻ പർജിംഗ് നടത്തി","Radioactive sources protected":"റേഡിയോആക്ടീവ് ഉറവിടങ്ങൾ സംരക്ഷിച്ചു","Mechanical ventilation (blower)":"മെക്കാനിക്കൽ വെന്റിലേഷൻ (ബ്ലോവർ)","Scaffold / ladder / grating / platform":"സ്കാഫോൾഡ് / ഏണി / ഗ്രേറ്റിംഗ് / പ്ലാറ്റ്ഫോം","Spill kit / containment":"സ്പിൽ കിറ്റ് / നിയന്ത്രണം","Cylinder / actuator resting position":"സിലിണ്ടർ / ആക്യുവേറ്റർ സുരക്ഷിത നില",
+"Work permit":"വർക്ക് പെർമിറ്റ്","Location not entered":"സ്ഥലം നൽകിയിട്ടില്ല","Date not set":"തീയതി സജ്ജമാക്കിയിട്ടില്ല","Completed":"പൂർത്തിയായി","In progress":"പുരോഗമിക്കുന്നു","No work permits saved yet":"വർക്ക് പെർമിറ്റുകളൊന്നും സേവ് ചെയ്തിട്ടില്ല","Create first work permit":"ആദ്യ വർക്ക് പെർമിറ്റ് സൃഷ്ടിക്കുക","Open this day":"ഈ ദിവസം തുറക്കുക","Open record":"റെക്കോർഡ് തുറക്കുക","Enter the work description before saving.":"സേവ് ചെയ്യുന്നതിന് മുമ്പ് ജോലിയുടെ വിവരണം നൽകുക."
+};
+
+
+Object.assign(UI_TEXT.te,{
+"Working at height / fall exposure":"ఎత్తులో పని / పడిపోయే ప్రమాదం","Confined-space entry":"పరిమిత స్థలంలో ప్రవేశం","Electrical work / electrical exposure":"విద్యుత్ పని / విద్యుత్ ప్రమాదం","Hot work / ignition source":"హాట్ వర్క్ / అగ్ని మూలం","Lifting / suspended load":"లిఫ్టింగ్ / వేలాడే లోడ్","Energy isolation / LOTO":"శక్తి ఐసోలేషన్ / LOTO","Scaffold / ladder / temporary access":"స్కాఫోల్డ్ / నిచ్చెన / తాత్కాలిక ప్రవేశం","Excavation / ground breaking":"తవ్వకం / నేల తవ్వడం","Radiography / radiation source":"రేడియోగ్రఫీ / రేడియేషన్ మూలం","Chemical / hazardous substance exposure":"రసాయన / ప్రమాదకర పదార్థాల ప్రభావం","Pressure / line opening / stored pressure":"పీడనం / లైన్ తెరవడం / నిల్వ పీడనం","Flammable / hydrocarbon / toxic gas and hazardous atmosphere":"మండే / హైడ్రోకార్బన్ / విష వాయువు మరియు ప్రమాదకర వాతావరణం","Moving machinery / vehicle interface":"కదిలే యంత్రాలు / వాహన సంబంధిత ప్రమాదం",
+"Equipment is free from flammable / hydrocarbon / toxic gases":"పరికరంలో మండే / హైడ్రోకార్బన్ / విష వాయువులు లేవు","Equipment properly drained and cleaned":"పరికరాన్ని సరిగ్గా డ్రెయిన్ చేసి శుభ్రం చేశారు","Water seal has been made":"వాటర్ సీల్ ఏర్పాటు చేశారు","Bleeders have been opened":"బ్లీడర్లు తెరిచారు","Nitrogen purging has been done":"నైట్రోజన్ పర్జింగ్ చేశారు","Radioactive sources protected":"రేడియోధార్మిక మూలాలను రక్షించారు","Mechanical ventilation (blower)":"మెకానికల్ వెంటిలేషన్ (బ్లోవర్)","Scaffold / ladder / grating / platform":"స్కాఫోల్డ్ / నిచ్చెన / గ్రేటింగ్ / ప్లాట్‌ఫారమ్","Spill kit / containment":"స్పిల్ కిట్ / నియంత్రణ","Cylinder / actuator resting position":"సిలిండర్ / యాక్చుయేటర్ సురక్షిత స్థితి",
+"Confined Space Entry Certificate / Permit":"పరిమిత స్థల ప్రవేశ సర్టిఫికేట్ / పర్మిట్","LOTO / Isolation Certificate or Permit":"LOTO / ఐసోలేషన్ సర్టిఫికేట్ లేదా పర్మిట్","Electrical Work / Electrical Isolation Certificate":"విద్యుత్ పని / ఐసోలేషన్ సర్టిఫికేట్","Scaffolding Inspection / Handover Certificate":"స్కాఫోల్డింగ్ తనిఖీ / హ్యాండోవర్ సర్టిఫికేట్","Working at Height Certificate":"ఎత్తులో పని సర్టిఫికేట్","Excavation Permit / Certificate":"తవ్వకం పర్మిట్ / సర్టిఫికేట్","Heavy / Critical Lift Plan or Certificate":"భారీ / కీలక లిఫ్ట్ ప్లాన్ లేదా సర్టిఫికేట్","Radiography / Radiation Work Permit":"రేడియోగ్రఫీ / రేడియేషన్ వర్క్ పర్మిట్","Pick and Carry / Lifting Permit":"పిక్ అండ్ క్యారీ / లిఫ్టింగ్ పర్మిట్",
+"Check / enter number":"తనిఖీ చేయండి / నంబర్ నమోదు చేయండి","(if applicable)":"(వర్తిస్తే)","Detected or confirmed for this job. Obtain the separately issued document number.":"ఈ పనికి గుర్తించబడింది లేదా నిర్ధారించబడింది. విడిగా జారీ చేసిన పత్రం నంబర్ పొందండి.","Enter only if this separate certificate is required.":"ఈ ప్రత్యేక సర్టిఫికేట్ అవసరమైతే మాత్రమే నమోదు చేయండి.",
+"Part 3A — PPE & Others":"భాగం 3A — PPE మరియు ఇతరాలు","Part 3B — Fire Precautions":"భాగం 3B — అగ్ని జాగ్రత్తలు","Work description:":"పని వివరణ:","Not entered":"నమోదు చేయలేదు","Potential work categories detected:":"గుర్తించిన సంభావ్య పని వర్గాలు:","No recognised category — describe the task in more detail.":"పని వర్గం గుర్తించబడలేదు — పనిని మరింత వివరించండి.","Review:":"సమీక్ష:","All detected categories need confirmation. An unmentioned hazard is not proof that it is absent.":"గుర్తించిన అన్ని వర్గాలను నిర్ధారించాలి. ప్రస్తావించని ప్రమాదం లేదని అర్థం కాదు.",
+"Draft · Verify manually":"డ్రాఫ్ట్ · మాన్యువల్‌గా ధృవీకరించండి","Shown on screen only. No automatic download.":"స్క్రీన్‌పై మాత్రమే చూపబడుతుంది. ఆటోమేటిక్ డౌన్‌లోడ్ లేదు.","No daily record saved in this browser yet.":"ఈ బ్రౌజర్‌లో రోజువారీ రికార్డు ఇంకా సేవ్ కాలేదు.","No daily records saved yet.":"రోజువారీ రికార్డులు ఇంకా సేవ్ కాలేదు.","Enter the work description before saving.":"సేవ్ చేయడానికి ముందు పని వివరణ నమోదు చేయండి."
+});
+
+
+Object.assign(UI_TEXT.ml,{
+"Working at height / fall exposure":"ഉയരത്തിലുള്ള ജോലി / വീഴ്ചാ അപകടം","Confined-space entry":"പരിമിത സ്ഥലത്തേക്കുള്ള പ്രവേശനം","Electrical work / electrical exposure":"ഇലക്ട്രിക്കൽ ജോലി / വൈദ്യുത അപകടം","Hot work / ignition source":"ഹോട്ട് വർക്ക് / തീപിടിത്ത ഉറവിടം","Lifting / suspended load":"ലിഫ്റ്റിംഗ് / തൂങ്ങിക്കിടക്കുന്ന ഭാരം","Energy isolation / LOTO":"എനർജി ഐസൊലേഷൻ / LOTO","Scaffold / ladder / temporary access":"സ്കാഫോൾഡ് / ഏണി / താൽക്കാലിക പ്രവേശനം","Excavation / ground breaking":"കുഴിക്കൽ / നിലം പൊളിക്കൽ","Radiography / radiation source":"റേഡിയോഗ്രാഫി / വികിരണ ഉറവിടം","Chemical / hazardous substance exposure":"രാസവസ്തു / അപകടകരമായ വസ്തുക്കളുടെ സമ്പർക്കം","Pressure / line opening / stored pressure":"മർദ്ദം / ലൈൻ തുറക്കൽ / സംഭരിച്ച മർദ്ദം","Flammable / hydrocarbon / toxic gas and hazardous atmosphere":"കത്തുന്ന / ഹൈഡ്രോകാർബൺ / വിഷവാതകം, അപകടകരമായ അന്തരീക്ഷം","Moving machinery / vehicle interface":"ചലിക്കുന്ന യന്ത്രങ്ങൾ / വാഹന ബന്ധിത അപകടം",
+"Equipment is free from flammable / hydrocarbon / toxic gases":"ഉപകരണത്തിൽ കത്തുന്ന / ഹൈഡ്രോകാർബൺ / വിഷവാതകങ്ങൾ ഇല്ല","Equipment properly drained and cleaned":"ഉപകരണം ശരിയായി ഡ്രെയിൻ ചെയ്ത് വൃത്തിയാക്കി","Water seal has been made":"വാട്ടർ സീൽ സ്ഥാപിച്ചു","Bleeders have been opened":"ബ്ലീഡറുകൾ തുറന്നു","Nitrogen purging has been done":"നൈട്രജൻ പർജിംഗ് നടത്തി","Radioactive sources protected":"റേഡിയോആക്ടീവ് ഉറവിടങ്ങൾ സംരക്ഷിച്ചു","Mechanical ventilation (blower)":"മെക്കാനിക്കൽ വെന്റിലേഷൻ (ബ്ലോവർ)","Scaffold / ladder / grating / platform":"സ്കാഫോൾഡ് / ഏണി / ഗ്രേറ്റിംഗ് / പ്ലാറ്റ്ഫോം","Spill kit / containment":"സ്പിൽ കിറ്റ് / നിയന്ത്രണം","Cylinder / actuator resting position":"സിലിണ്ടർ / ആക്യുവേറ്റർ സുരക്ഷിത നില",
+"Confined Space Entry Certificate / Permit":"പരിമിത സ്ഥല പ്രവേശന സർട്ടിഫിക്കറ്റ് / പെർമിറ്റ്","LOTO / Isolation Certificate or Permit":"LOTO / ഐസൊലേഷൻ സർട്ടിഫിക്കറ്റ് അല്ലെങ്കിൽ പെർമിറ്റ്","Electrical Work / Electrical Isolation Certificate":"ഇലക്ട്രിക്കൽ ജോലി / ഐസൊലേഷൻ സർട്ടിഫിക്കറ്റ്","Scaffolding Inspection / Handover Certificate":"സ്കാഫോൾഡിംഗ് പരിശോധന / കൈമാറ്റ സർട്ടിഫിക്കറ്റ്","Working at Height Certificate":"ഉയരത്തിലുള്ള ജോലി സർട്ടിഫിക്കറ്റ്","Excavation Permit / Certificate":"കുഴിക്കൽ പെർമിറ്റ് / സർട്ടിഫിക്കറ്റ്","Heavy / Critical Lift Plan or Certificate":"ഹെവി / ക്രിട്ടിക്കൽ ലിഫ്റ്റ് പ്ലാൻ അല്ലെങ്കിൽ സർട്ടിഫിക്കറ്റ്","Radiography / Radiation Work Permit":"റേഡിയോഗ്രാഫി / റേഡിയേഷൻ വർക്ക് പെർമിറ്റ്","Pick and Carry / Lifting Permit":"പിക്ക് ആൻഡ് കാരി / ലിഫ്റ്റിംഗ് പെർമിറ്റ്",
+"Check / enter number":"പരിശോധിക്കുക / നമ്പർ നൽകുക","(if applicable)":"(ബാധകമെങ്കിൽ)","Detected or confirmed for this job. Obtain the separately issued document number.":"ഈ ജോലിക്കായി കണ്ടെത്തി അല്ലെങ്കിൽ സ്ഥിരീകരിച്ചു. പ്രത്യേകം നൽകിയ രേഖയുടെ നമ്പർ നേടുക.","Enter only if this separate certificate is required.":"ഈ പ്രത്യേക സർട്ടിഫിക്കറ്റ് ആവശ്യമെങ്കിൽ മാത്രം നൽകുക.",
+"Part 3A — PPE & Others":"ഭാഗം 3A — PPE, മറ്റുള്ളവ","Part 3B — Fire Precautions":"ഭാഗം 3B — അഗ്നി സുരക്ഷാ മുൻകരുതലുകൾ","Work description:":"ജോലിയുടെ വിവരണം:","Not entered":"നൽകിയിട്ടില്ല","Potential work categories detected:":"കണ്ടെത്തിയേക്കാവുന്ന ജോലി വിഭാഗങ്ങൾ:","No recognised category — describe the task in more detail.":"ജോലി വിഭാഗം തിരിച്ചറിഞ്ഞില്ല — ജോലി കൂടുതൽ വിശദീകരിക്കുക.","Review:":"അവലോകനം:","All detected categories need confirmation. An unmentioned hazard is not proof that it is absent.":"കണ്ടെത്തിയ എല്ലാ വിഭാഗങ്ങളും സ്ഥിരീകരിക്കണം. പരാമർശിക്കാത്ത അപകടം ഇല്ലെന്ന് അർത്ഥമാക്കുന്നില്ല.",
+"Draft · Verify manually":"ഡ്രാഫ്റ്റ് · നേരിട്ട് പരിശോധിക്കുക","Shown on screen only. No automatic download.":"സ്ക്രീനിൽ മാത്രം കാണിക്കുന്നു. സ്വയമേവ ഡൗൺലോഡ് ഇല്ല.","No daily record saved in this browser yet.":"ഈ ബ്രൗസറിൽ ദൈനംദിന രേഖ ഇതുവരെ സേവ് ചെയ്തിട്ടില്ല.","No daily records saved yet.":"ദൈനംദിന രേഖകളൊന്നും ഇതുവരെ സേവ് ചെയ്തിട്ടില്ല.","Enter the work description before saving.":"സേവ് ചെയ്യുന്നതിന് മുമ്പ് ജോലിയുടെ വിവരണം നൽകുക."
+});
+
+const originalTextNodes=new WeakMap();
+let activeLanguage='en';
+function translateTextNode(node){
+ if(node.nodeType!==Node.TEXT_NODE)return;
+ if(!originalTextNodes.has(node))originalTextNodes.set(node,node.nodeValue);
+ const original=originalTextNodes.get(node),key=original.trim();
+ const translated=UI_TEXT[activeLanguage]?.[key];
+ if(translated){
+  const lead=original.match(/^\s*/)?.[0]||'',tail=original.match(/\s*$/)?.[0]||'';
+  const next=lead+translated+tail;
+  if(node.nodeValue!==next)node.nodeValue=next;
+ }else if(node.nodeValue!==original)node.nodeValue=original;
+}
+function translateTree(root=document.body){
+ const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;
+ while(n=walker.nextNode())translateTextNode(n);
+ root.querySelectorAll?.('input[placeholder],textarea[placeholder]').forEach(el=>{
+  if(!el.dataset.originalPlaceholder)el.dataset.originalPlaceholder=el.getAttribute('placeholder')||'';
+  const original=el.dataset.originalPlaceholder;
+  el.setAttribute('placeholder',UI_TEXT[activeLanguage]?.[original]||original);
+ });
+}
+function setLanguage(lang){
+ activeLanguage=UI_TEXT[lang]?lang:'en';
+ document.documentElement.lang=activeLanguage;
+ translateTree();
+ document.querySelectorAll('.langbtn').forEach(b=>{
+  b.classList.toggle('primary',b.dataset.lang===activeLanguage);
+  b.classList.toggle('outline',b.dataset.lang!==activeLanguage);
+ });
+}
+const translationObserver=new MutationObserver(records=>records.forEach(r=>{
+ r.addedNodes.forEach(n=>{if(n.nodeType===Node.TEXT_NODE)translateTextNode(n);else if(n.nodeType===Node.ELEMENT_NODE)translateTree(n);});
+ if(r.type==='characterData')translateTextNode(r.target);
+}));
+translationObserver.observe(document.body,{subtree:true,childList:true,characterData:true});
+
+
+Object.assign(UI_TEXT.ta,{'Hot work': 'சூடான பணி', 'Cold work': 'குளிர் பணி', 'Operation': 'இயக்கம்'});
+Object.assign(UI_TEXT.hi,{'Hot work': 'हॉट वर्क', 'Cold work': 'कोल्ड वर्क', 'Operation': 'संचालन'});
+Object.assign(UI_TEXT.kn,{'Hot work': 'ಬಿಸಿ ಕೆಲಸ', 'Cold work': 'ತಣ್ಣನೆಯ ಕೆಲಸ', 'Operation': 'ಕಾರ್ಯಾಚರಣೆ'});
+Object.assign(UI_TEXT.te,{'Hot work': 'హాట్ వర్క్', 'Cold work': 'కోల్డ్ వర్క్', 'Operation': 'ఆపరేషన్'});
+Object.assign(UI_TEXT.ml,{'Hot work': 'ഹോട്ട് വർക്ക്', 'Cold work': 'കോൾഡ് വർക്ക്', 'Operation': 'പ്രവർത്തനം'});
+</script></body></html>
